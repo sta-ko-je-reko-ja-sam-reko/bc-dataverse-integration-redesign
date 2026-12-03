@@ -70,7 +70,7 @@
     "includeSourceInSymbolFile": true
   },
   "runtime": "18.0",
-  "target": "Cloud",
+  "target": "OnPrem",
   "features": [
     "TranslationFile",
     "NoImplicitWith",
