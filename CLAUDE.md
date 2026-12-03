@@ -60,7 +60,8 @@ powershell -ExecutionPolicy Bypass -File tools\build.ps1            # app + test
 powershell -ExecutionPolicy Bypass -File tools\build.ps1 -Project app
 ```
 
-`tools\test.ps1` publishes both packages to bc29loc and runs the test app (BcContainerHelper, elevated PowerShell,
+`tools\test.ps1 -FromHost` publishes both packages to bc29loc over HTTP and runs the test app through client services,
+from a normal PowerShell. Without `-FromHost` it uses Docker instead (BcContainerHelper, elevated PowerShell,
 prompts for the container user).
 
 `tools\build.ps1` refreshes `.alpackages`, compiles with CodeCop, UICop, AppSourceCop and PerTenantExtensionCop using

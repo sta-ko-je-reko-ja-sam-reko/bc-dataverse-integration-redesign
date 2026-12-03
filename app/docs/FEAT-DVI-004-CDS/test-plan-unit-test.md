@@ -22,4 +22,4 @@
 ## TEST-06 — A contact without customer or vendor is not sent to Dataverse
 **Automation:** `DVI CDS Handler Tests.ContactWithoutCustomerOrVendorIsNotSentToDataverse`
 
-**Status:** compiled; run with `tools\test.ps1` against bc29loc.
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 77 of 77 tests in the test app).

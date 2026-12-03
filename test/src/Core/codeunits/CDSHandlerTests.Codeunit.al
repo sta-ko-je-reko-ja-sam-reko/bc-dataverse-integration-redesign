@@ -46,6 +46,7 @@ codeunit 84018 "DVI CDS Handler Tests"
         CustomerRecordRef: RecordRef;
     begin
         // [GIVEN] An inactive account and an unblocked customer
+        TestLibrary.UseTestDataverseConnection();
         TempCRMAccount.StatusCode := TempCRMAccount.StatusCode::Inactive;
         AccountRecordRef.GetTable(TempCRMAccount);
         CustomerRecordRef.GetTable(TempCustomer);
@@ -66,6 +67,7 @@ codeunit 84018 "DVI CDS Handler Tests"
         CustomerRecordRef: RecordRef;
     begin
         // [GIVEN] An active account
+        TestLibrary.UseTestDataverseConnection();
         TempCRMAccount.StatusCode := TempCRMAccount.StatusCode::Active;
         AccountRecordRef.GetTable(TempCRMAccount);
         CustomerRecordRef.GetTable(TempCustomer);
@@ -85,6 +87,7 @@ codeunit 84018 "DVI CDS Handler Tests"
         DestinationRecordRef: RecordRef;
     begin
         // [GIVEN] A transaction currency without a symbol
+        TestLibrary.UseTestDataverseConnection();
         TempCRMTransactioncurrency.ISOCurrencyCode := 'EUR';
         SourceRecordRef.GetTable(TempCurrency);
         DestinationRecordRef.GetTable(TempCRMTransactioncurrency);

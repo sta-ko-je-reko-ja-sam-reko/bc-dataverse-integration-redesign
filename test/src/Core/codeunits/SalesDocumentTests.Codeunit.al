@@ -39,6 +39,7 @@ codeunit 84020 "DVI Sales Document Tests"
         DefaultAssignment: Codeunit "DVI Default Assignment";
     begin
         // [GIVEN] An order line mapping with the field mapping No. - ProductId
+        TestLibrary.UseTestDataverseConnection();
         IntegrationTableMapping := TestLibrary.CreateDataverseMapping('DVISOL2', Database::"Sales Line", Database::"CRM Salesorderdetail", IntegrationTableMapping.Direction::Bidirectional);
         TestLibrary.CreateFieldMapping('DVISOL2', SalesLine.FieldNo("No."), CRMSalesorderdetail.FieldNo(ProductId), IntegrationTableMapping.Direction::Bidirectional, '');
 
@@ -66,6 +67,7 @@ codeunit 84020 "DVI Sales Document Tests"
         NeedsConversion: Boolean;
     begin
         // [GIVEN] A sales line for the write-in product
+        TestLibrary.UseTestDataverseConnection();
         SetWriteInProduct('DVIWRITEIN');
         TempSalesLine.Type := TempSalesLine.Type::Item;
         TempSalesLine."No." := 'DVIWRITEIN';
@@ -97,6 +99,7 @@ codeunit 84020 "DVI Sales Document Tests"
         NeedsConversion: Boolean;
     begin
         // [GIVEN] A Dataverse order line without product
+        TestLibrary.UseTestDataverseConnection();
         SetWriteInProduct('DVIWRITEIN');
         DetailRecordRef.GetTable(TempCRMSalesorderdetail);
         SalesLineRecordRef.GetTable(TempSalesLine);

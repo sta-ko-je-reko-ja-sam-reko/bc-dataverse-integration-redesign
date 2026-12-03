@@ -111,4 +111,4 @@ Isolated logic on in-memory or rolled-back records; no Dataverse connection. Giv
 ## TEST-19 — A constant is written without a source field
 **Automation:** `DVI Field Transfer Tests.ConstantValueIsWrittenWithoutSourceField`
 
-**Status:** compiled; run with `tools\test.ps1` against bc29loc.
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 77 of 77 tests in the test app).

@@ -31,11 +31,11 @@ codeunit 80031 "DVI Record Mapping Resolver"
         end;
         if CRMIntegrationRecord.FindIDFromRecordID(RecordId, IntegrationId) then
             Context.SetCoupling(IntegrationId);
-        if FindStampedMapping(RecordId, IntegrationId, IntegrationTableMapping) or FindTableMapping(RecordId.TableNo(), 0, IntegrationTableMapping) then begin
-            Context.SetMapping(IntegrationTableMapping);
-            exit(true);
-        end;
-        exit(false);
+        if not FindStampedMapping(RecordId, IntegrationId, IntegrationTableMapping) then
+            if not FindTableMapping(RecordId.TableNo(), 0, IntegrationTableMapping) then
+                exit(false);
+        Context.SetMapping(IntegrationTableMapping);
+        exit(true);
     end;
 
     local procedure FindCouplingTo(RecordId: RecordId; IntegrationTableMapping: Record "Integration Table Mapping"; var IntegrationId: Guid): Boolean

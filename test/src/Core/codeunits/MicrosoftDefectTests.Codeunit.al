@@ -210,6 +210,7 @@ codeunit 84022 "DVI Microsoft Defect Tests"
         DestinationRecordRef: RecordRef;
     begin
         // [GIVEN] A project whose sell-to customer is not coupled
+        TestLibrary.UseTestDataverseConnection();
         // Microsoft: the error for the sell-to customer names the bill-to customer
         Customer.Init();
         Customer."No." := 'DVISELL';

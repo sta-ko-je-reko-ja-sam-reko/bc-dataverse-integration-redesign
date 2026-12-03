@@ -118,6 +118,7 @@ codeunit 84019 "DVI CRM Handler Tests"
         AdditionalFieldsModified: Boolean;
     begin
         // [GIVEN] A retired product and an unblocked item
+        TestLibrary.UseTestDataverseConnection();
         TempCRMProduct.StateCode := TempCRMProduct.StateCode::Retired;
         ProductRecordRef.GetTable(TempCRMProduct);
         ItemRecordRef.GetTable(TempItem);
@@ -144,6 +145,7 @@ codeunit 84019 "DVI CRM Handler Tests"
         AdditionalFieldsModified: Boolean;
     begin
         // [GIVEN] An active product and an unblocked resource
+        TestLibrary.UseTestDataverseConnection();
         TempCRMProduct.StateCode := TempCRMProduct.StateCode::Active;
         ProductRecordRef.GetTable(TempCRMProduct);
         ResourceRecordRef.GetTable(TempResource);
