@@ -85,4 +85,25 @@ codeunit 84025 "DVI Dataverse Simulation"
     begin
         CRMAccount.ModifiedOn := CurrentDateTime();
     end;
+
+    /// <summary>
+    /// Gives a new Dataverse contact the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMContact">The contact being inserted.</param>
+    internal procedure StampNewContact(var CRMContact: Record "CRM Contact")
+    begin
+        if IsNullGuid(CRMContact.ContactId) then
+            CRMContact.ContactId := CreateGuid();
+        CRMContact.CreatedOn := CurrentDateTime();
+        CRMContact.ModifiedOn := CRMContact.CreatedOn;
+    end;
+
+    /// <summary>
+    /// Gives a changed Dataverse contact the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMContact">The contact being modified.</param>
+    internal procedure StampChangedContact(var CRMContact: Record "CRM Contact")
+    begin
+        CRMContact.ModifiedOn := CurrentDateTime();
+    end;
 }
