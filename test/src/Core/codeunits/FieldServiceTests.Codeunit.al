@@ -69,6 +69,7 @@ codeunit 84021 "DVI Field Service Tests"
         SourceRecordRef: RecordRef;
     begin
         // [GIVEN] A crew bookable resource
+        TestLibrary.UseTestDataverseConnection();
         TempFSBookableResource.ResourceType := TempFSBookableResource.ResourceType::Crew;
         SourceRecordRef.GetTable(TempFSBookableResource);
 
@@ -146,6 +147,7 @@ codeunit 84021 "DVI Field Service Tests"
         DefaultAssignment: Codeunit "DVI Default Assignment";
     begin
         // [GIVEN] A service order mapping with the field mapping Status - SystemStatus
+        TestLibrary.UseTestDataverseConnection();
         IntegrationTableMapping := TestLibrary.CreateDataverseMapping('DVIFSWO2', Database::"Service Header", Database::"FS Work Order", IntegrationTableMapping.Direction::FromIntegrationTable);
         TestLibrary.CreateFieldMapping('DVIFSWO2', ServiceHeader.FieldNo(Status), FSWorkOrder.FieldNo(SystemStatus), IntegrationTableMapping.Direction::FromIntegrationTable, '');
 

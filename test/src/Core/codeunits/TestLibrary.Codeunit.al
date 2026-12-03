@@ -6,6 +6,10 @@ using Microsoft.Integration.SyncEngine;
 
 codeunit 84000 "DVI Test Library"
 {
+    var
+        TestConnectionTok: Label 'TEST', Locked = true;
+        TestConnectionStringTok: Label '@@test@@', Locked = true;
+
     /// <summary>
     /// Creates a Dataverse integration table mapping that the standard runner would run.
     /// </summary>
@@ -16,6 +20,7 @@ codeunit 84000 "DVI Test Library"
     /// <returns>The created mapping.</returns>
     internal procedure CreateDataverseMapping(MappingName: Code[20]; TableId: Integer; IntegrationTableId: Integer; Direction: Option Bidirectional,ToIntegrationTable,FromIntegrationTable) IntegrationTableMapping: Record "Integration Table Mapping"
     begin
+        RemoveMapping(MappingName);
         IntegrationTableMapping.Init();
         IntegrationTableMapping.Name := MappingName;
         IntegrationTableMapping."Table ID" := TableId;
@@ -79,5 +84,33 @@ codeunit 84000 "DVI Test Library"
         Setup."DVI Enabled" := Enabled;
         Setup.Modify(false);
         FeatureMgt.ClearCache();
+    end;
+
+    /// <summary>
+    /// Stores the Dataverse tables in the Business Central database for this session, through the platform's test
+    /// table connection, so that tests read and write Dataverse records without a Dataverse environment.
+    /// </summary>
+    internal procedure UseTestDataverseConnection()
+    begin
+        if not HasTableConnection(TableConnectionType::CRM, TestConnectionTok) then
+            RegisterTableConnection(TableConnectionType::CRM, TestConnectionTok, TestConnectionStringTok);
+        SetDefaultTableConnection(TableConnectionType::CRM, TestConnectionTok);
+    end;
+
+    local procedure RemoveMapping(MappingName: Code[20])
+    var
+        IntegrationTableMapping: Record "Integration Table Mapping";
+        IntegrationFieldMapping: Record "Integration Field Mapping";
+        MappingAssignment: Record "DVI Mapping Assignment";
+        FieldConverter: Record "DVI Field Converter";
+    begin
+        if IntegrationTableMapping.Get(MappingName) then
+            IntegrationTableMapping.Delete(false);
+        IntegrationFieldMapping.SetRange("Integration Table Mapping Name", MappingName);
+        IntegrationFieldMapping.DeleteAll(false);
+        if MappingAssignment.Get(MappingName) then
+            MappingAssignment.Delete(false);
+        FieldConverter.SetRange("Mapping Name", MappingName);
+        FieldConverter.DeleteAll(false);
     end;
 }

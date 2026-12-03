@@ -141,7 +141,7 @@ codeunit 84015 "DVI Record Actions Tests"
         TestLibrary.SetFeatureEnabled(false);
         TestLibrary.CreateDataverseMapping('DVITEST', Database::Customer, Database::"CRM Account", IntegrationTableMapping.Direction::Bidirectional);
         Customer.Init();
-        Customer."No." := 'DVITEST01';
+        Customer."No." := 'DVITEST02';
         Customer.Insert(false);
 
         // [WHEN] A page refreshes its actions
@@ -163,7 +163,7 @@ codeunit 84015 "DVI Record Actions Tests"
         TestLibrary.SetFeatureEnabled(true);
         TestLibrary.CreateDataverseMapping('DVITEST', Database::Customer, Database::"CRM Account", IntegrationTableMapping.Direction::Bidirectional);
         Customer.Init();
-        Customer."No." := 'DVITEST01';
+        Customer."No." := 'DVITEST03';
         Customer.Insert(false);
 
         // [WHEN] A page refreshes its actions

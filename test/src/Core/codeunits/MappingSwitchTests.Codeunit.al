@@ -2,6 +2,7 @@ namespace DataverseIntegration.Test;
 
 using DataverseIntegration.Core;
 using Microsoft.Integration.D365Sales;
+using Microsoft.Foundation.Address;
 using Microsoft.Integration.SyncEngine;
 using Microsoft.Sales.Customer;
 using System.TestLibraries.Utilities;
@@ -23,8 +24,8 @@ codeunit 84012 "DVI Mapping Switch Tests"
         MappingAssignment: Record "DVI Mapping Assignment";
         DefaultAssignment: Codeunit "DVI Default Assignment";
     begin
-        // [GIVEN] A Dataverse mapping run by the standard runner
-        IntegrationTableMapping := TestLibrary.CreateDataverseMapping('DVITEST', Database::Customer, Database::"CRM Account", IntegrationTableMapping.Direction::Bidirectional);
+        // [GIVEN] A Dataverse mapping of a table pair that no specific handler serves, run by the standard runner
+        IntegrationTableMapping := TestLibrary.CreateDataverseMapping('DVITEST', Database::"Country/Region", Database::"CRM Account", IntegrationTableMapping.Direction::Bidirectional);
 
         // [WHEN] It is switched to the redesigned synchronization
         DefaultAssignment.SwitchToRedesigned(IntegrationTableMapping);

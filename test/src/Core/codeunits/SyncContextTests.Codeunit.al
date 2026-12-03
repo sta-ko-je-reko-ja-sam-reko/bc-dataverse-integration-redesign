@@ -15,6 +15,7 @@ codeunit 84011 "DVI Sync Context Tests"
     procedure FollowUpsAreQueuedCopiedAndCleared()
     var
         TempFollowUpBuffer: Record "DVI Follow-up Buffer" temporary;
+        TempAfterClearFollowUpBuffer: Record "DVI Follow-up Buffer" temporary;
         Context: Codeunit "DVI Sync Context";
         FirstId: Guid;
         SecondId: Guid;
@@ -35,10 +36,8 @@ codeunit 84011 "DVI Sync Context Tests"
         Assert.AreEqual('SALESLINES', TempFollowUpBuffer."Mapping Name", 'First follow-up mapping');
         Assert.AreEqual(FirstId, TempFollowUpBuffer."Source System Id", 'First follow-up record');
         Assert.IsTrue(TempFollowUpBuffer."To Integration Table", 'First follow-up direction');
-        TempFollowUpBuffer.Reset();
-        Clear(TempFollowUpBuffer);
-        Context.GetFollowUps(TempFollowUpBuffer);
-        Assert.RecordIsEmpty(TempFollowUpBuffer);
+        Context.GetFollowUps(TempAfterClearFollowUpBuffer);
+        Assert.RecordIsEmpty(TempAfterClearFollowUpBuffer);
     end;
 
     [Test]

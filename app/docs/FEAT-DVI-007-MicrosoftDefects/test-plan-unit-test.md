@@ -16,4 +16,4 @@ Each test states the Microsoft defect in its `[GIVEN]` comment.
 
 Defects 7 and 11 are proven by tests of FEAT-DVI-006 and FEAT-DVI-005b (see the technical documentation).
 
-**Status:** compiled; run with `tools\test.ps1` against bc29loc.
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 77 of 77 tests in the test app).

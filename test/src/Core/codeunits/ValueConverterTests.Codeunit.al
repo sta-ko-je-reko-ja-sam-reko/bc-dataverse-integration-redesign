@@ -27,6 +27,7 @@ codeunit 84017 "DVI Value Converter Tests"
         ConverterAssignment: Codeunit "DVI Converter Assignment";
     begin
         // [GIVEN] A customer mapping with a name, a primary contact, a currency and an owner field mapping, and a contact mapping
+        TestLibrary.UseTestDataverseConnection();
         IntegrationTableMapping := TestLibrary.CreateDataverseMapping('DVITEST', Database::Customer, Database::"CRM Account", IntegrationTableMapping.Direction::Bidirectional);
         TestLibrary.CreateDataverseMapping('DVICONTACT', Database::Contact, Database::"CRM Contact", IntegrationTableMapping.Direction::Bidirectional);
         TestLibrary.CreateFieldMapping('DVITEST', Customer.FieldNo(Name), CRMAccount.FieldNo(Name), IntegrationTableMapping.Direction::Bidirectional, '');
@@ -180,6 +181,8 @@ codeunit 84017 "DVI Value Converter Tests"
     var
         CRMIntegrationRecord: Record "CRM Integration Record";
     begin
+        if Contact.Get('DVICT01') then
+            Contact.Delete(false);
         Contact.Init();
         Contact."No." := 'DVICT01';
         Contact.Insert(false);
