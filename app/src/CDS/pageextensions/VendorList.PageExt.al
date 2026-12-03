@@ -44,7 +44,6 @@ pageextension 80203 "DVI Vendor List" extends "Vendor List"
             group(DVIDataverse)
             {
                 Caption = 'Dataverse';
-                Visible = DVIShowGroup;
 
                 action(DVIOpenIntegrationRecord)
                 {
@@ -188,7 +187,6 @@ pageextension 80203 "DVI Vendor List" extends "Vendor List"
     var
         DVIRecordActions: Codeunit "DVI Record Actions";
         DVIActive: Boolean;
-        DVIShowGroup: Boolean;
         DVIShowOpen: Boolean;
         DVIShowSynchronize: Boolean;
         DVIShowSetUpCoupling: Boolean;
@@ -202,7 +200,6 @@ pageextension 80203 "DVI Vendor List" extends "Vendor List"
     begin
         DVIRecordActions.Refresh(Rec.RecordId());
         DVIActive := DVIRecordActions.IsActive();
-        DVIShowGroup := DVIRecordActions.ShowGroup();
         DVIShowOpen := DVIRecordActions.CanOpen();
         DVIShowSynchronize := DVIRecordActions.CanSynchronize();
         DVIShowSetUpCoupling := DVIRecordActions.CanSetUpCoupling();

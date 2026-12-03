@@ -26,7 +26,9 @@
    | Create in Business Central | `DVI ICreateAction` | The mapping gets data from Dataverse |
    | Synchronization Log | `DVI ISynchLogView` | The table has a mapping |
 
-   The group is shown when at least one action is available.
+   The group itself has no `Visible` property: the client hides a group with no visible action, and visibility
+   bound to the record on a group is not followed after the page opens (a test page reports every action in such
+   a group as hidden). Microsoft's pages follow the same rule.
 4. While the redesigned integration is enabled, the page hides Microsoft's actions one by one and shows this app's
    group, for switched and unswitched mappings alike (one UI everywhere). The default implementation
    (**DVI Standard Record Actions**) calls Microsoft's mapping-aware procedures, so on an unswitched mapping the
@@ -88,7 +90,8 @@ test/src/Core/codeunits/   RecordActionsTests, RedirectTests
 | Customer Card / Customer List | `modify(<action>) { Visible = not DVIActive; }` | Hide Microsoft's actions while enabled |
 
 How a page adopts the framework (each further page follows the pilot): add the group with one action per
-interface, bind `Visible` to booleans filled from the facade in `OnAfterGetCurrRecord`, hide Microsoft's actions with
+interface, bind each action's `Visible` (never the group's) to booleans filled from the facade in
+`OnAfterGetCurrRecord`, hide Microsoft's actions with
 `modify`, and delegate each `OnAction` in one line.
 
 ## Dependencies

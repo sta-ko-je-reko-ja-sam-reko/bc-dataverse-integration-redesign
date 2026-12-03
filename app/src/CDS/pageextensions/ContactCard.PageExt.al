@@ -32,7 +32,6 @@ pageextension 80204 "DVI Contact Card" extends "Contact Card"
             group(DVIDataverse)
             {
                 Caption = 'Dataverse';
-                Visible = DVIShowGroup;
 
                 action(DVIOpenIntegrationRecord)
                 {
@@ -147,7 +146,6 @@ pageextension 80204 "DVI Contact Card" extends "Contact Card"
     var
         DVIRecordActions: Codeunit "DVI Record Actions";
         DVIActive: Boolean;
-        DVIShowGroup: Boolean;
         DVIShowOpen: Boolean;
         DVIShowSynchronize: Boolean;
         DVIShowSetUpCoupling: Boolean;
@@ -159,7 +157,6 @@ pageextension 80204 "DVI Contact Card" extends "Contact Card"
     begin
         DVIRecordActions.Refresh(Rec.RecordId());
         DVIActive := DVIRecordActions.IsActive();
-        DVIShowGroup := DVIRecordActions.ShowGroup();
         DVIShowOpen := DVIRecordActions.CanOpen();
         DVIShowSynchronize := DVIRecordActions.CanSynchronize();
         DVIShowSetUpCoupling := DVIRecordActions.CanSetUpCoupling();

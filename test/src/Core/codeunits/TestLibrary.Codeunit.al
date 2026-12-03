@@ -5,6 +5,8 @@ using Microsoft.Finance.GeneralLedger.Setup;
 using Microsoft.Integration.D365Sales;
 using Microsoft.Integration.Dataverse;
 using Microsoft.Integration.SyncEngine;
+using System.Environment.Configuration;
+using System.Threading;
 
 codeunit 84000 "DVI Test Library"
 {
@@ -72,13 +74,15 @@ codeunit 84000 "DVI Test Library"
     end;
 
     /// <summary>
-    /// Turns the redesigned integration on or off and clears the session cache of the flag.
+    /// Turns the redesigned integration on or off, clears the session cache of the flag and recomputes the application
+    /// areas, as switching the feature does, so that pages show the redesigned actions.
     /// </summary>
     /// <param name="Enabled">The new value.</param>
     internal procedure SetFeatureEnabled(Enabled: Boolean)
     var
         Setup: Record "DVI Setup";
         FeatureMgt: Codeunit "DVI Feature Mgt.";
+        ApplicationAreaMgmtFacade: Codeunit "Application Area Mgmt. Facade";
     begin
         if not Setup.Get() then begin
             Setup.Init();
@@ -87,6 +91,7 @@ codeunit 84000 "DVI Test Library"
         Setup."DVI Enabled" := Enabled;
         Setup.Modify(false);
         FeatureMgt.ClearCache();
+        ApplicationAreaMgmtFacade.RefreshExperienceTierCurrentCompany();
     end;
 
     /// <summary>
@@ -98,6 +103,35 @@ codeunit 84000 "DVI Test Library"
         if not HasTableConnection(TableConnectionType::CRM, TestConnectionTok) then
             RegisterTableConnection(TableConnectionType::CRM, TestConnectionTok, TestConnectionStringTok);
         SetDefaultTableConnection(TableConnectionType::CRM, TestConnectionTok);
+    end;
+
+    /// <summary>
+    /// Prepares a test of the real pipeline against a simulated Dataverse: the real implementations, the test table
+    /// connection, an enabled connection setup, the feature turned on, and DVI Dataverse Simulator bound.
+    /// </summary>
+    internal procedure SimulateDataverse()
+    var
+        DataverseSimulator: Codeunit "DVI Dataverse Simulator";
+    begin
+        UseRealImplementations();
+        UseTestDataverseConnection();
+        EnableDataverseConnection();
+        SetFeatureEnabled(true);
+        if BindSubscription(DataverseSimulator) then;
+    end;
+
+    /// <summary>
+    /// Runs the synchronization the last action queued, in this session, as the job queue would run it.
+    /// </summary>
+    internal procedure RunQueuedSynchronization()
+    var
+        JobQueueEntry: Record "Job Queue Entry";
+    begin
+        JobQueueEntry.SetRange("Object Type to Run", JobQueueEntry."Object Type to Run"::Codeunit);
+        JobQueueEntry.SetRange("Object ID to Run", Codeunit::"Integration Synch. Job Runner");
+        JobQueueEntry.FindLast();
+        Codeunit.Run(Codeunit::"Integration Synch. Job Runner", JobQueueEntry);
+        UseTestDataverseConnection();
     end;
 
     /// <summary>

@@ -6,7 +6,6 @@ using Microsoft.Integration.D365Sales;
 using Microsoft.Integration.Dataverse;
 using Microsoft.Integration.SyncEngine;
 using System.TestLibraries.Utilities;
-using System.Threading;
 
 codeunit 84024 "DVI Core Pipeline Int. Tests"
 {
@@ -16,7 +15,6 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
     var
         Assert: Codeunit "Library Assert";
         TestLibrary: Codeunit "DVI Test Library";
-        Simulator: Codeunit "DVI Dataverse Simulator";
         CurrencyMappingTok: Label 'CURRENCY', Locked = true;
         SecondMappingTok: Label 'DVICUR2', Locked = true;
         ChangedInBusinessCentralTok: Label 'Changed in Business Central', Locked = true;
@@ -65,7 +63,7 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
         CurrencyCard.GoToRecord(Currency);
         CurrencyCard.DVISynchronize.Invoke();
         CurrencyCard.Close();
-        RunQueuedSynchronization();
+        TestLibrary.RunQueuedSynchronization();
 
         // [THEN] The temporary copy of the mapping was run by the redesigned engine: Dataverse is updated and the coupling carries the mapping name
         CRMTransactioncurrency.Get(CRMTransactioncurrency.TransactionCurrencyId);
@@ -221,11 +219,7 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
 
     local procedure Initialize()
     begin
-        TestLibrary.UseRealImplementations();
-        TestLibrary.UseTestDataverseConnection();
-        TestLibrary.EnableDataverseConnection();
-        TestLibrary.SetFeatureEnabled(true);
-        if BindSubscription(Simulator) then;
+        TestLibrary.SimulateDataverse();
     end;
 
     local procedure CreateSwitchedCurrencyMapping(MappingName: Code[20]; var IntegrationTableMapping: Record "Integration Table Mapping")
@@ -304,17 +298,6 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
     begin
         Currency.Description := NewDescription;
         Currency.Modify(true);
-    end;
-
-    local procedure RunQueuedSynchronization()
-    var
-        JobQueueEntry: Record "Job Queue Entry";
-    begin
-        JobQueueEntry.SetRange("Object Type to Run", JobQueueEntry."Object Type to Run"::Codeunit);
-        JobQueueEntry.SetRange("Object ID to Run", Codeunit::"Integration Synch. Job Runner");
-        JobQueueEntry.FindLast();
-        Codeunit.Run(Codeunit::"Integration Synch. Job Runner", JobQueueEntry);
-        TestLibrary.UseTestDataverseConnection();
     end;
 
     local procedure LimitMappingTo(var IntegrationTableMapping: Record "Integration Table Mapping"; CurrencyCode: Code[10])
