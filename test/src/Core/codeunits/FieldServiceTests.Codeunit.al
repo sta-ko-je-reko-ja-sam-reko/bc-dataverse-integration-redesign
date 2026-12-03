@@ -2,8 +2,10 @@ namespace DataverseIntegration.Test;
 
 using DataverseIntegration.Core;
 using DataverseIntegration.FieldService;
+using Microsoft.Integration.Dataverse;
 using Microsoft.Integration.DynamicsFieldService;
 using Microsoft.Integration.SyncEngine;
+using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Location;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Journal;
@@ -21,6 +23,7 @@ codeunit 84021 "DVI Field Service Tests"
     var
         Assert: Codeunit "Library Assert";
         TestLibrary: Codeunit "DVI Test Library";
+        TestData: Codeunit "DVI Dataverse Test Data";
 
     [Test]
     procedure SwitchingPicksTheHandlerOfEachFieldServicePair()
@@ -160,6 +163,83 @@ codeunit 84021 "DVI Field Service Tests"
     end;
 
     [Test]
+    procedure ServiceLineNumberFieldsGetTheFieldServiceConverter()
+    var
+        IntegrationTableMapping: Record "Integration Table Mapping";
+        ServiceLine: Record "Service Line";
+        FSWorkOrderProduct: Record "FS Work Order Product";
+        FSWorkOrderService: Record "FS Work Order Service";
+        FSBookableResourceBooking: Record "FS Bookable Resource Booking";
+        FieldConverter: Record "DVI Field Converter";
+        DefaultAssignment: Codeunit "DVI Default Assignment";
+    begin
+        // [GIVEN] Service line mappings with No. - Product, No. - Service and No. - bookable resource; the relation of No. depends on the line type
+        TestLibrary.UseTestDataverseConnection();
+        IntegrationTableMapping := TestLibrary.CreateDataverseMapping('DVIFSLN1', Database::"Service Line", Database::"FS Work Order Product", IntegrationTableMapping.Direction::Bidirectional);
+        TestLibrary.CreateFieldMapping('DVIFSLN1', ServiceLine.FieldNo("No."), FSWorkOrderProduct.FieldNo(Product), IntegrationTableMapping.Direction::Bidirectional, '');
+        DefaultAssignment.SwitchToRedesigned(IntegrationTableMapping);
+        IntegrationTableMapping := TestLibrary.CreateDataverseMapping('DVIFSLN2', Database::"Service Line", Database::"FS Work Order Service", IntegrationTableMapping.Direction::Bidirectional);
+        TestLibrary.CreateFieldMapping('DVIFSLN2', ServiceLine.FieldNo("No."), FSWorkOrderService.FieldNo(Service), IntegrationTableMapping.Direction::Bidirectional, '');
+        DefaultAssignment.SwitchToRedesigned(IntegrationTableMapping);
+        IntegrationTableMapping := TestLibrary.CreateDataverseMapping('DVIFSLN3', Database::"Service Line", Database::"FS Bookable Resource Booking", IntegrationTableMapping.Direction::FromIntegrationTable);
+        TestLibrary.CreateFieldMapping('DVIFSLN3', ServiceLine.FieldNo("No."), FSBookableResourceBooking.FieldNo(Resource), IntegrationTableMapping.Direction::FromIntegrationTable, '');
+
+        // [WHEN] The last mapping is switched
+        DefaultAssignment.SwitchToRedesigned(IntegrationTableMapping);
+
+        // [THEN] Each No. field gets the Field Service converter instead of a direct copy
+        FieldConverter.Get('DVIFSLN1', ServiceLine.FieldNo("No."), FSWorkOrderProduct.FieldNo(Product));
+        Assert.AreEqual(Enum::"DVI Value Converter"::DVIFieldServiceValue, FieldConverter.Converter, 'Converter of No. - Product');
+        FieldConverter.Get('DVIFSLN2', ServiceLine.FieldNo("No."), FSWorkOrderService.FieldNo(Service));
+        Assert.AreEqual(Enum::"DVI Value Converter"::DVIFieldServiceValue, FieldConverter.Converter, 'Converter of No. - Service');
+        FieldConverter.Get('DVIFSLN3', ServiceLine.FieldNo("No."), FSBookableResourceBooking.FieldNo(Resource));
+        Assert.AreEqual(Enum::"DVI Value Converter"::DVIFieldServiceValue, FieldConverter.Converter, 'Converter of No. - Resource');
+    end;
+
+    [Test]
+    procedure ServiceLineNumberIsTheCoupledItemOrResource()
+    var
+        Item: Record Item;
+        Resource: Record Resource;
+        ServiceLine: Record "Service Line";
+        FSWorkOrderProduct: Record "FS Work Order Product";
+        FSBookableResourceBooking: Record "FS Bookable Resource Booking";
+        FSValueConverter: Codeunit "DVI FS Value Converter";
+        Context: Codeunit "DVI Sync Context";
+        ProductRecordRef: RecordRef;
+        BookingRecordRef: RecordRef;
+        ServiceLineRecordRef: RecordRef;
+        ProductFieldRef: FieldRef;
+        BookingResourceFieldRef: FieldRef;
+        LineNoFieldRef: FieldRef;
+        ProductId: Guid;
+        BookableResourceId: Guid;
+        NewValue: Variant;
+        NeedsConversion: Boolean;
+    begin
+        // [GIVEN] An item coupled to a Dataverse product and a resource coupled to a bookable resource
+        CreateCoupledItem('DVIFSIT1', Item, ProductId);
+        CreateCoupledResource('DVIFSRS1', Resource, BookableResourceId);
+        ProductRecordRef.Open(Database::"FS Work Order Product", true);
+        ProductRecordRef.Field(FSWorkOrderProduct.FieldNo(Product)).Value(ProductId);
+        BookingRecordRef.Open(Database::"FS Bookable Resource Booking", true);
+        BookingRecordRef.Field(FSBookableResourceBooking.FieldNo(Resource)).Value(BookableResourceId);
+        ServiceLineRecordRef.Open(Database::"Service Line", true);
+        ServiceLineRecordRef.Field(ServiceLine.FieldNo("No.")).Value(Item."No.");
+
+        // [WHEN] / [THEN] A work order product gives the item's number, a booking the resource's, and the item's number gives the product
+        ProductFieldRef := ProductRecordRef.Field(FSWorkOrderProduct.FieldNo(Product));
+        BookingResourceFieldRef := BookingRecordRef.Field(FSBookableResourceBooking.FieldNo(Resource));
+        LineNoFieldRef := ServiceLineRecordRef.Field(ServiceLine.FieldNo("No."));
+        Assert.IsTrue(FSValueConverter.Convert(Context, ProductFieldRef, LineNoFieldRef, NewValue, NeedsConversion), 'Product to No. must be converted');
+        Assert.AreEqual(Item."No.", Format(NewValue), 'No. of the product line');
+        Assert.IsTrue(FSValueConverter.Convert(Context, BookingResourceFieldRef, LineNoFieldRef, NewValue, NeedsConversion), 'Resource to No. must be converted');
+        Assert.AreEqual(Resource."No.", Format(NewValue), 'No. of the booking line');
+        Assert.IsTrue(FSValueConverter.Convert(Context, LineNoFieldRef, ProductFieldRef, NewValue, NeedsConversion), 'No. to Product must be converted');
+        Assert.AreEqual(Format(ProductId), Format(NewValue), 'Product of the item');
+    end;
+
+    [Test]
     procedure ServiceOrderQuantitiesUseTheLargerOfQuantityAndQuantityToBill()
     var
         FSServiceOrders: Codeunit "DVI FS Service Orders";
@@ -204,6 +284,28 @@ codeunit 84021 "DVI Field Service Tests"
 
         // [THEN] The order is found once
         Assert.IsTrue(ServiceHeaderIds.Contains(ServiceHeader.SystemId), 'The order of the changed line must be found.');
+    end;
+
+    local procedure CreateCoupledItem(ItemNo: Code[20]; var Item: Record Item; var ProductId: Guid)
+    begin
+        if Item.Get(ItemNo) then
+            Item.Delete(false);
+        Item.Init();
+        Item."No." := ItemNo;
+        Item.Insert(false);
+        ProductId := CreateGuid();
+        TestData.Couple(Item.RecordId(), ProductId, CurrentDateTime(), '');
+    end;
+
+    local procedure CreateCoupledResource(ResourceNo: Code[20]; var Resource: Record Resource; var BookableResourceId: Guid)
+    begin
+        if Resource.Get(ResourceNo) then
+            Resource.Delete(false);
+        Resource.Init();
+        Resource."No." := ResourceNo;
+        Resource.Insert(false);
+        BookableResourceId := CreateGuid();
+        TestData.Couple(Resource.RecordId(), BookableResourceId, CurrentDateTime(), '');
     end;
 
     local procedure AssertSwitchedHandler(MappingName: Code[20]; TableId: Integer; IntegrationTableId: Integer; ExpectedHandler: Enum "DVI Sync Handler")

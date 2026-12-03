@@ -116,13 +116,12 @@ codeunit 84030 "DVI CRM Products Int. Tests"
     end;
 
     [Test]
-    procedure UnitBeforeItsUnitGroupQueuesTheGroupAndSucceedsNextTime()
+    procedure UnitBeforeItsUnitGroupSynchronizesTheGroupAndTheUnitInTheSameRun()
     var
         Item: Record Item;
         ItemUnitOfMeasure: Record "Item Unit of Measure";
         UnitGroup: Record "Unit Group";
         CRMIntegrationRecord: Record "CRM Integration Record";
-        IntegrationSynchJobErrors: Record "Integration Synch. Job Errors";
         UnitGroupMapping: Record "Integration Table Mapping";
         ItemMapping: Record "Integration Table Mapping";
         ItemUnitMapping: Record "Integration Table Mapping";
@@ -137,16 +136,10 @@ codeunit 84030 "DVI CRM Products Int. Tests"
         // [WHEN] Only the unit mapping runs
         TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", ItemUnitMapping);
 
-        // [THEN] The unit fails with the "not synchronized" error, and the unit group is synchronized as a prerequisite in the same job
-        IntegrationSynchJobErrors.SetFilter(Message, '*' + UnitGroup.GetCode() + '*');
-        Assert.RecordIsNotEmpty(IntegrationSynchJobErrors);
-        Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(UnitGroup.RecordId()), 'The unit group must be synchronized as a prerequisite.');
+        // [THEN] The unit group is synchronized as a prerequisite, and the unit is tried again and synchronized in the same run
+        Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(UnitGroup.RecordId()), 'The unit group must be synchronized as a prerequisite. ' + TestLibrary.DescribeJobs());
         ItemUnitOfMeasure.Get(Item."No.", Item."Base Unit of Measure");
-        Assert.IsFalse(CRMIntegrationRecord.FindByRecordID(ItemUnitOfMeasure.RecordId()), 'The unit must not be synchronized yet.');
-
-        // [THEN] The next run of the unit mapping succeeds
-        TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", ItemUnitMapping);
-        Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(ItemUnitOfMeasure.RecordId()), 'The unit must be synchronized in the next run.');
+        Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(ItemUnitOfMeasure.RecordId()), 'The unit must be synchronized in the same run. ' + TestLibrary.DescribeJobs());
     end;
 
     [Test]

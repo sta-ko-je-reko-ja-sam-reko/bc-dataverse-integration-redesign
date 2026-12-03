@@ -74,4 +74,4 @@ unchanged, so the next CUSTOMER run leaves the customer as it is.
 
 **Automation:** `DVI CDS Int. Tests.AccountWithoutPrimaryContactBecomesACustomerWithoutTheContactMapping`
 
-**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 123 of 123 tests in the test app).
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 125 of 125 tests in the test app).

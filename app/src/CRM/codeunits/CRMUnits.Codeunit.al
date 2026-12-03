@@ -16,7 +16,7 @@ codeunit 80411 "DVI CRM Units"
     var
         UnitGroupInactiveErr: Label 'The %1 %2 exists in Dataverse but is inactive.', Comment = '%1 = table caption, %2 = unit group name';
         UnitGroupHasSeveralUnitsErr: Label 'The %1 %2 in Dataverse contains more than one %3.', Comment = '%1 = unit group table caption, %2 = unit group name, %3 = unit table caption';
-        UnitGroupNotSynchronizedErr: Label 'The unit group %1 is not synchronized to Dataverse yet. It has been queued for synchronization; this unit is synchronized again in the next run.', Comment = '%1 = unit group code';
+        UnitGroupNotSynchronizedErr: Label 'The unit group %1 is not synchronized to Dataverse, and synchronizing it first did not succeed. Check the synchronization errors of the unit group, then synchronize this unit again.', Comment = '%1 = unit group code';
         UnitGroupOfItemNotFoundErr: Label 'The unit group of %1 %2 was not found.', Comment = '%1 = table caption, %2 = number';
 
     /// <summary>

@@ -18,7 +18,7 @@ run once with the standard and once with the redesigned synchronization, and the
 ## TEST-03 — Project task
 - **Given** an open project with usage link, for a customer that is not coupled
 - **When** the project task mapping runs
-- **Then** the task fails, the customer is synchronized as a prerequisite, and the next run creates the task with
+- **Then** the customer is synchronized as a prerequisite, and the task is tried again and created in the same run with
   billing and service account
 
 ## TEST-04 — Work order product to project journal

@@ -17,7 +17,7 @@ codeunit 80410 "DVI CRM Prices"
     Access = Internal;
 
     var
-        NotCoupledErr: Label 'The %1 %2 is not coupled to Dataverse yet. It has been queued for synchronization; this record is synchronized again in the next run.', Comment = '%1 = table caption, %2 = number';
+        NotCoupledErr: Label 'The %1 %2 is not coupled to Dataverse, and synchronizing it first did not succeed. Check the synchronization errors of the %1, then synchronize this record again.', Comment = '%1 = table caption, %2 = number';
         MustBeCoupledErr: Label 'The %1 %2 must be coupled to Dataverse first. The %3 mapping synchronizes only coupled records, so it is not synchronized automatically. Couple the record, or turn off Synch. Only Coupled Records on the %3 mapping.', Comment = '%1 = table caption, %2 = number, %3 = mapping name';
         UnitGroupNotFoundErr: Label 'The Dataverse unit group %1 was not found.', Comment = '%1 = unit group code';
         UnitNotFoundErr: Label 'The Dataverse unit %1 was not found in the unit group %2.', Comment = '%1 = unit of measure code, %2 = unit group ID';
@@ -128,7 +128,7 @@ codeunit 80410 "DVI CRM Prices"
     end;
 
     /// <summary>
-    /// Returns the Dataverse product of an item or resource. When it is not coupled but its mapping would send it, it is queued as a prerequisite and the current record fails, so it succeeds in the next run.
+    /// Returns the Dataverse product of an item or resource. When it is not coupled but its mapping would send it, it is queued as a prerequisite and the current record fails; the engine synchronizes the prerequisite and tries the record again in the same run.
     /// </summary>
     /// <param name="Context">The synchronization context.</param>
     /// <param name="AssetType">Item or resource.</param>

@@ -135,7 +135,7 @@ codeunit 80003 "DVI Sync Context"
     end;
 
     /// <summary>
-    /// Queues a record the current record depends on, such as a product a price needs. Unlike a follow-up, it is synchronized even when the current record fails, so the next run can succeed.
+    /// Queues a record the current record depends on, such as a product a price needs. Unlike a follow-up, it is synchronized even when the current record fails, and the engine then tries the current record again in the same run.
     /// </summary>
     /// <param name="MappingName">The integration table mapping that synchronizes the prerequisite.</param>
     /// <param name="SourceSystemId">The SystemId of the prerequisite on the source side.</param>

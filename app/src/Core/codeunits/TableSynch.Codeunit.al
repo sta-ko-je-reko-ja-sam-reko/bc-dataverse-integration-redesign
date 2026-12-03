@@ -12,6 +12,7 @@ codeunit 80006 "DVI Table Synch." implements "DVI ITableSynch"
     var
         ModuleNotEnabledErr: Label 'The connection for %1 is not enabled, so the integration table mapping %2 cannot be synchronized.', Comment = '%1 = integration module, %2 = mapping name';
         NoFieldMappingsErr: Label 'There are no enabled field mappings for the integration table mapping %1 in this direction.', Comment = '%1 = mapping name';
+        PrerequisiteKeyTok: Label '%1|%2|%3', Locked = true, Comment = '%1 = mapping name, %2 = record ID, %3 = direction';
 
     procedure SynchronizeMapping(var IntegrationTableMapping: Record "Integration Table Mapping")
     var
@@ -193,6 +194,10 @@ codeunit 80006 "DVI Table Synch." implements "DVI ITableSynch"
 
     /// <summary>
     /// Synchronizes one record through the record pipeline, counts the result on the job and processes the follow-ups the record queued.
+    /// When the record fails because records it depends on are not synchronized yet, those prerequisites are synchronized
+    /// and the record is tried again in the same run, as long as each attempt queues prerequisites not tried before. A
+    /// later run would not read the record again, because the job's watermark moves past it. Each attempt commits first,
+    /// because it runs isolated in Codeunit.Run, which needs a committed transaction.
     /// </summary>
     /// <param name="IntegrationTableMapping">The mapping being run.</param>
     /// <param name="RecordSynch">The record pipeline, initialized for the mapping and direction.</param>
@@ -204,20 +209,62 @@ codeunit 80006 "DVI Table Synch." implements "DVI ITableSynch"
         CouplingStore: Codeunit "DVI Coupling Store";
         JobLog: Codeunit "DVI Synch. Job Log";
         SynchAction: Enum "DVI Synch Action";
+        TriedPrerequisites: Dictionary of [Text, Boolean];
+        Attempt: Integer;
+        TryAgain: Boolean;
+        ErrorText: Text;
     begin
         if CouplingStore.IsSkipped(IntegrationTableMapping, SourceRecordRef) then begin
             JobLog.Count(JobId, SynchAction::DVISkip);
             exit;
         end;
-        RecordSynch.SetRecord(SourceRecordRef, IntegrationTableMapping."Delete After Synchronization", false);
-        Commit();
-        if RecordSynch.Run() then
-            SynchAction := RecordSynch.GetAction()
-        else
-            SynchAction := RecordSynch.HandleRunError(GetLastErrorText());
+        repeat
+            Attempt += 1;
+            RecordSynch.SetRecord(SourceRecordRef, IntegrationTableMapping."Delete After Synchronization", false);
+            Commit();
+            TryAgain := false;
+            if RecordSynch.Run() then
+                SynchAction := RecordSynch.GetAction()
+            else begin
+                ErrorText := GetLastErrorText();
+                if Attempt < MaxPrerequisiteAttempts() then
+                    TryAgain := SynchronizeNewPrerequisites(RecordSynch, TriedPrerequisites);
+                if not TryAgain then
+                    SynchAction := RecordSynch.HandleRunError(ErrorText);
+            end;
+        until not TryAgain;
         JobLog.Count(JobId, SynchAction);
         RecordSynch.TakeFollowUps(TempFollowUpBuffer);
         ProcessFollowUps(TempFollowUpBuffer);
+    end;
+
+    local procedure SynchronizeNewPrerequisites(var RecordSynch: Codeunit "DVI Record Synch."; var TriedPrerequisites: Dictionary of [Text, Boolean]): Boolean
+    var
+        TempFollowUpBuffer: Record "DVI Follow-up Buffer" temporary;
+        PrerequisiteKey: Text;
+        FoundNew: Boolean;
+    begin
+        RecordSynch.TakeFollowUps(TempFollowUpBuffer);
+        TempFollowUpBuffer.SetRange("Keep On Failure", false);
+        TempFollowUpBuffer.DeleteAll(false);
+        TempFollowUpBuffer.Reset();
+        if TempFollowUpBuffer.FindSet() then
+            repeat
+                PrerequisiteKey := StrSubstNo(PrerequisiteKeyTok, TempFollowUpBuffer."Mapping Name", TempFollowUpBuffer."Source System Id", TempFollowUpBuffer."To Integration Table");
+                if not TriedPrerequisites.ContainsKey(PrerequisiteKey) then begin
+                    TriedPrerequisites.Add(PrerequisiteKey, true);
+                    FoundNew := true;
+                end;
+            until TempFollowUpBuffer.Next() = 0;
+        if not FoundNew then
+            exit(false);
+        ProcessFollowUps(TempFollowUpBuffer);
+        exit(true);
+    end;
+
+    local procedure MaxPrerequisiteAttempts(): Integer
+    begin
+        exit(5);
     end;
 
     local procedure ProcessFollowUps(var TempFollowUpBuffer: Record "DVI Follow-up Buffer" temporary)

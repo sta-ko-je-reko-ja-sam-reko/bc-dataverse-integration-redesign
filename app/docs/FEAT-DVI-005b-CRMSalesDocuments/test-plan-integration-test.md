@@ -63,8 +63,8 @@ synchronization; the comparison with the standard one is the job of the FEAT-DVI
 ## TEST-08 — Invoice with an uncoupled product or customer
 - **Given** a posted invoice for a customer and an item that are not coupled
 - **When** the posted sales invoice mapping runs
-- **Then** the invoice fails with an error naming the record and the record is synchronized as a prerequisite; each run
-  synchronizes one missing record (the item, then the customer), and the run after the last one creates the invoice
+- **Then** the item and then the customer are synchronized as prerequisites, and the invoice is tried again and
+  created in the same run
 
 **Automation:** `DVI CRM Sales Docs Int. Tests.InvoiceWithAnUncoupledItemAndCustomerSynchronizesThemFirst`, with the CUSTOMER mapping set to synchronize uncoupled records (TEST-11 covers Microsoft's default)
 
@@ -91,4 +91,4 @@ synchronization; the comparison with the standard one is the job of the FEAT-DVI
 
 **Automation:** `DVI CRM Sales Docs Int. Tests.InvoiceForACustomerOfACoupledOnlyMappingAsksToCoupleIt`
 
-**Status:** ✅ Pass. Every case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 123 of 123 tests in the test app).
+**Status:** ✅ Pass. Every case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 125 of 125 tests in the test app).
