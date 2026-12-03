@@ -34,7 +34,7 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
         ChangeDescription(Currency, ChangedInBusinessCentralTok);
 
         // [WHEN] Its job queue entry runs
-        RunMapping(Codeunit::"CRM Integration Table Synch.", IntegrationTableMapping);
+        TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", IntegrationTableMapping);
 
         // [THEN] The currency is updated in Dataverse, the job log shows one modified record, and the coupling carries the mapping name
         CRMTransactioncurrency.Get(CRMTransactioncurrency.TransactionCurrencyId);
@@ -90,7 +90,7 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
         CRMTransactioncurrency.Modify(false);
 
         // [WHEN] The mapping runs
-        RunMapping(Codeunit::"CRM Integration Table Synch.", IntegrationTableMapping);
+        TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", IntegrationTableMapping);
 
         // [THEN] The Dataverse value wins and the Business Central change is not sent
         Currency.Get(Currency.Code);
@@ -120,13 +120,15 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
 
         // [WHEN] The currency changes in Business Central and the mapping runs
         ChangeDescription(Currency, ChangedInBusinessCentralTok);
-        RunMapping(Codeunit::"CRM Integration Table Synch.", IntegrationTableMapping);
+        TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", IntegrationTableMapping);
 
-        // [THEN] The currency is created again in Dataverse and coupled to the new record, as the job log shows
+        // [THEN] The currency is created again in Dataverse with the current values, and coupled to the new record
         Assert.AreEqual(1, LastJob(CurrencyMappingTok).Inserted, 'Inserted records in the job log');
         Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(Currency.RecordId()), 'The currency must be coupled.');
         Assert.AreNotEqual(DeletedId, CRMIntegrationRecord."CRM ID", 'The coupling must point to the new Dataverse record.');
         Assert.AreEqual(CurrencyMappingTok, CRMIntegrationRecord."DVI Mapping Name", 'Mapping on the coupling');
+        CRMTransactioncurrency.Get(CRMIntegrationRecord."CRM ID");
+        Assert.AreEqual(ChangedInBusinessCentralTok, CRMTransactioncurrency.CurrencyName, 'Currency name of the restored record');
     end;
 
     [Test]
@@ -152,7 +154,7 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
         LimitMappingTo(IntegrationTableMapping, 'DVM');
 
         // [WHEN] Match-based coupling runs
-        RunMapping(Codeunit::"CDS Int. Table Couple", IntegrationTableMapping);
+        TestLibrary.RunMapping(Codeunit::"CDS Int. Table Couple", IntegrationTableMapping);
 
         // [THEN] The records are coupled and the job log shows one coupled record
         Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(Currency.RecordId()), 'The currency must be coupled.');
@@ -182,7 +184,7 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
         CreateCoupledCurrency('DVB', SecondMappingTok, SecondCurrency, SecondCRMTransactioncurrency);
 
         // [WHEN] The first mapping is uncoupled without filters
-        RunMapping(Codeunit::"CDS Int. Table Uncouple", IntegrationTableMapping);
+        TestLibrary.RunMapping(Codeunit::"CDS Int. Table Uncouple", IntegrationTableMapping);
 
         // [THEN] Only the first mapping's coupling is removed
         Assert.IsFalse(CRMIntegrationRecord.FindByRecordID(FirstCurrency.RecordId()), 'The coupling of the uncoupled mapping must be removed.');
@@ -204,7 +206,7 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
         TestLibrary.SetFeatureEnabled(false);
 
         // [WHEN] The mapping runs
-        RunMapping(Codeunit::"CRM Integration Table Synch.", IntegrationTableMapping);
+        TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", IntegrationTableMapping);
 
         // [THEN] Microsoft's synchronization ran it: Dataverse is updated and the coupling carries no mapping name of this app
         CRMTransactioncurrency.Get(CRMTransactioncurrency.TransactionCurrencyId);
@@ -307,12 +309,6 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
         Currency.SetRange(Code, CurrencyCode);
         IntegrationTableMapping.SetTableFilter(Currency.GetView());
         IntegrationTableMapping.Modify(false);
-    end;
-
-    local procedure RunMapping(CodeunitId: Integer; var IntegrationTableMapping: Record "Integration Table Mapping")
-    begin
-        Codeunit.Run(CodeunitId, IntegrationTableMapping);
-        TestLibrary.UseTestDataverseConnection();
     end;
 
     local procedure LastJob(MappingName: Code[20]) IntegrationSynchJob: Record "Integration Synch. Job"

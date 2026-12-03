@@ -51,4 +51,4 @@ choice; creating the customer is the account-to-customer synchronization of FEAT
 
 **Automation:** `DVI UI Framework Int. Tests.DisabledFeatureShowsMicrosoftActions`
 
-**Status:** ✅ Pass. Every case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 90 of 90 tests in the test app).
+**Status:** ✅ Pass. Every case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 94 of 94 tests in the test app).

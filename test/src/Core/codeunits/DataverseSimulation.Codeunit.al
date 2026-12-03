@@ -10,15 +10,19 @@ codeunit 84025 "DVI Dataverse Simulation"
 {
     var
         TestConnectionTok: Label 'TEST', Locked = true;
+        SimulatedSessionTok: Label 'DVI SIMULATED SESSION', Locked = true;
 
     /// <summary>
-    /// Opens the test table connection instead of a connection to Dataverse.
+    /// Keeps the test table connection as the default instead of opening a connection to Dataverse. The name handed
+    /// back is never registered: Microsoft's own handler of the close event unregisters the name it is given, and it
+    /// must not drop the test connection, which holds the simulated Dataverse records.
     /// </summary>
-    /// <param name="ConnectionName">Receives the name of the test connection.</param>
+    /// <param name="ConnectionName">Receives a session name that closing leaves alone.</param>
     /// <param name="Handled">Set, so that no real connection is opened.</param>
     internal procedure OpenTestConnection(var ConnectionName: Text; var Handled: Boolean)
     begin
-        ConnectionName := TestConnectionTok;
+        SetDefaultTableConnection(TableConnectionType::CRM, TestConnectionTok);
+        ConnectionName := SimulatedSessionTok;
         Handled := true;
     end;
 

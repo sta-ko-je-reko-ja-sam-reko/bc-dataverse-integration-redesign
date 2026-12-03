@@ -16,6 +16,7 @@ codeunit 84026 "DVI UI Framework Int. Tests"
         Assert: Codeunit "Library Assert";
         LibraryVariableStorage: Codeunit "Library - Variable Storage";
         TestLibrary: Codeunit "DVI Test Library";
+        TestData: Codeunit "DVI Dataverse Test Data";
         CustomerMappingTok: Label 'CUSTOMER', Locked = true;
         AccountEntityTok: Label 'account', Locked = true;
         CreateOptionTok: Label 'Create it in Business Central', Locked = true;
@@ -34,8 +35,8 @@ codeunit 84026 "DVI UI Framework Int. Tests"
     begin
         // [GIVEN] The bidirectional CUSTOMER mapping switched to the redesigned synchronization, and a coupled customer
         Initialize();
-        CreateSwitchedCustomerMapping(IntegrationTableMapping);
-        CreateCoupledCustomer('DVIUI01', Customer, CRMAccount);
+        TestData.CreateSwitchedCustomerMapping(IntegrationTableMapping);
+        TestData.CreateCoupledCustomer('DVIUI01', Customer, CRMAccount);
 
         // [WHEN] The Customer Card opens
         OpenCustomerCard(Customer, CustomerCard);
@@ -63,10 +64,10 @@ codeunit 84026 "DVI UI Framework Int. Tests"
     begin
         // [GIVEN] The switched CUSTOMER mapping set to From Integration Table, and a coupled customer
         Initialize();
-        CreateSwitchedCustomerMapping(IntegrationTableMapping);
+        TestData.CreateSwitchedCustomerMapping(IntegrationTableMapping);
         IntegrationTableMapping.Direction := IntegrationTableMapping.Direction::FromIntegrationTable;
         IntegrationTableMapping.Modify(false);
-        CreateCoupledCustomer('DVIUI02', Customer, CRMAccount);
+        TestData.CreateCoupledCustomer('DVIUI02', Customer, CRMAccount);
 
         // [WHEN] The Customer Card opens
         OpenCustomerCard(Customer, CustomerCard);
@@ -94,9 +95,9 @@ codeunit 84026 "DVI UI Framework Int. Tests"
     begin
         // [GIVEN] Three coupled customers changed in Business Central, selected on the Customer List, with the bidirectional mapping switched
         Initialize();
-        CreateSwitchedCustomerMapping(IntegrationTableMapping);
+        TestData.CreateSwitchedCustomerMapping(IntegrationTableMapping);
         for Index := 1 to 3 do begin
-            CreateCoupledCustomer(CopyStr('DVIUI3' + Format(Index), 1, 20), Customer, CRMAccount[Index]);
+            TestData.CreateCoupledCustomer(CopyStr('DVIUI3' + Format(Index), 1, 20), Customer, CRMAccount[Index]);
             Customer.Name := ChangedInBusinessCentralTok;
             Customer.Modify(true);
         end;
@@ -129,8 +130,8 @@ codeunit 84026 "DVI UI Framework Int. Tests"
     begin
         // [GIVEN] A switched CUSTOMER mapping and a coupled account
         Initialize();
-        CreateSwitchedCustomerMapping(IntegrationTableMapping);
-        CreateCoupledCustomer('DVIUI04', Customer, CRMAccount);
+        TestData.CreateSwitchedCustomerMapping(IntegrationTableMapping);
+        TestData.CreateCoupledCustomer('DVIUI04', Customer, CRMAccount);
 
         // [WHEN] The Business Central link on the account in Dataverse is opened
         CustomerCard.Trap();
@@ -154,9 +155,9 @@ codeunit 84026 "DVI UI Framework Int. Tests"
     begin
         // [GIVEN] A switched CUSTOMER mapping, an uncoupled account and an uncoupled customer
         Initialize();
-        CreateSwitchedCustomerMapping(IntegrationTableMapping);
-        CreateCustomer('DVIUI05', Customer);
-        CreateAccount(CRMAccount);
+        TestData.CreateSwitchedCustomerMapping(IntegrationTableMapping);
+        TestData.CreateCustomer('DVIUI05', Customer);
+        TestData.CreateAccount(CRMAccount);
         LibraryVariableStorage.Enqueue(Customer."No.");
 
         // [WHEN] Its Business Central link is opened, and the user chooses to couple it to the customer
@@ -181,8 +182,8 @@ codeunit 84026 "DVI UI Framework Int. Tests"
     begin
         // [GIVEN] A switched CUSTOMER mapping and a coupled customer, with the redesigned integration turned off
         Initialize();
-        CreateSwitchedCustomerMapping(IntegrationTableMapping);
-        CreateCoupledCustomer('DVIUI06', Customer, CRMAccount);
+        TestData.CreateSwitchedCustomerMapping(IntegrationTableMapping);
+        TestData.CreateCoupledCustomer('DVIUI06', Customer, CRMAccount);
         TestLibrary.SetFeatureEnabled(false);
 
         // [WHEN] The Customer Card opens
@@ -234,50 +235,5 @@ codeunit 84026 "DVI UI Framework Int. Tests"
     begin
         LibraryVariableStorage.Clear();
         TestLibrary.SimulateDataverse();
-    end;
-
-    local procedure CreateSwitchedCustomerMapping(var IntegrationTableMapping: Record "Integration Table Mapping")
-    var
-        CDSSetupDefaults: Codeunit "CDS Setup Defaults";
-        DefaultAssignment: Codeunit "DVI Default Assignment";
-    begin
-        TestLibrary.RemoveMapping(CustomerMappingTok);
-        CDSSetupDefaults.ResetCustomerAccountMapping(CustomerMappingTok, false, false);
-        IntegrationTableMapping.Get(CustomerMappingTok);
-        DefaultAssignment.SwitchToRedesigned(IntegrationTableMapping);
-        IntegrationTableMapping.Get(CustomerMappingTok);
-    end;
-
-    local procedure CreateCustomer(CustomerNo: Code[20]; var Customer: Record Customer)
-    begin
-        if Customer.Get(CustomerNo) then
-            Customer.Delete(false);
-        Customer.Init();
-        Customer."No." := CustomerNo;
-        Customer.Name := 'Before the change';
-        Customer.Insert(false);
-    end;
-
-    local procedure CreateAccount(var CRMAccount: Record "CRM Account")
-    begin
-        CRMAccount.Init();
-        CRMAccount.Name := 'Before the change';
-        CRMAccount.Insert(false);
-    end;
-
-    local procedure CreateCoupledCustomer(CustomerNo: Code[20]; var Customer: Record Customer; var CRMAccount: Record "CRM Account")
-    var
-        CRMIntegrationRecord: Record "CRM Integration Record";
-        SynchronizedBefore: DateTime;
-    begin
-        CreateCustomer(CustomerNo, Customer);
-        CreateAccount(CRMAccount);
-        CRMIntegrationRecord.CoupleRecordIdToCRMID(Customer.RecordId(), CRMAccount.AccountId);
-        CRMIntegrationRecord.FindByRecordID(Customer.RecordId());
-        SynchronizedBefore := CreateDateTime(CalcDate('<-1D>', Today()), 0T);
-        CRMIntegrationRecord."Last Synch. Modified On" := SynchronizedBefore;
-        CRMIntegrationRecord."Last Synch. CRM Modified On" := CRMAccount.ModifiedOn;
-        CRMIntegrationRecord."DVI Mapping Name" := CustomerMappingTok;
-        CRMIntegrationRecord.Modify(false);
     end;
 }

@@ -121,6 +121,18 @@ codeunit 84000 "DVI Test Library"
     end;
 
     /// <summary>
+    /// Runs a mapping with one of the runners the job queue starts (synchronize, couple, uncouple), then makes the
+    /// test connection the default again, because Microsoft's code can leave a temporary connection as the default.
+    /// </summary>
+    /// <param name="CodeunitId">The runner.</param>
+    /// <param name="IntegrationTableMapping">The mapping.</param>
+    internal procedure RunMapping(CodeunitId: Integer; var IntegrationTableMapping: Record "Integration Table Mapping")
+    begin
+        Codeunit.Run(CodeunitId, IntegrationTableMapping);
+        UseTestDataverseConnection();
+    end;
+
+    /// <summary>
     /// Runs the synchronization the last action queued, in this session, as the job queue would run it.
     /// </summary>
     internal procedure RunQueuedSynchronization()
@@ -213,6 +225,7 @@ codeunit 84000 "DVI Test Library"
         CDSConnectionSetup.Get();
         CDSConnectionSetup.BaseCurrencyId := CRMConnectionSetup.BaseCurrencyId;
         CDSConnectionSetup.BaseCurrencySymbol := CRMConnectionSetup.BaseCurrencySymbol;
+        CDSConnectionSetup.BaseCurrencyCode := CopyStr(CRMTransactioncurrency.ISOCurrencyCode, 1, MaxStrLen(CDSConnectionSetup.BaseCurrencyCode));
         CDSConnectionSetup.BaseCurrencyPrecision := CRMConnectionSetup.BaseCurrencyPrecision;
         CDSConnectionSetup.CurrencyDecimalPrecision := CRMConnectionSetup.CurrencyDecimalPrecision;
         CDSConnectionSetup.Modify(false);

@@ -68,7 +68,7 @@ No test needs a Dataverse environment. Unit tests that touch a Dataverse table c
 `DVI Test Library.UseTestDataverseConnection`, which stores the Dataverse tables in the Business Central database
 through the platform's test table connection. Integration tests also bind `DVI Dataverse Simulator`, which answers
 Microsoft's connection events and stamps Dataverse IDs and modified-on times, so the real pipeline runs end to end on
-Microsoft's default mappings. No test relies on another having run first: the test runner rolls back once per
+Microsoft's default mappings; `DVI Dataverse Test Data` creates those mappings and coupled records. No test relies on another having run first: the test runner rolls back once per
 codeunit, not per test, and the service locator keeps replacements for the whole session
 (`DVI Test Library.UseRealImplementations`).
 
