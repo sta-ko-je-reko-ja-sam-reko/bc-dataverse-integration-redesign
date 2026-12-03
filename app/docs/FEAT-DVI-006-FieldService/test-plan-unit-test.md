@@ -35,4 +35,4 @@
 ## TEST-10 — Service orders with changed lines are found
 **Automation:** `DVI Field Service Tests.ServiceOrdersWithChangedLinesAreFound`
 
-**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 77 of 77 tests in the test app).
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 84 of 84 tests in the test app).

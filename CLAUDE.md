@@ -37,7 +37,7 @@ repository name) and nothing from the owner's private product repositories.
 | Object IDs | app `80000..83999` (Core 80000–80199, CDS 80200–80399, CRM 80400–80799, Field Service 80800–81199; 81200–83999 free); test `84000..84999`. Block 7 of the owner's ID range registry; never use IDs outside it |
 | BC target | **29.0** W1 (`application` 29.0.0.0, runtime 18.0), artifact `sandbox/29.0.54011.55616/w1` |
 | Dependency | Microsoft **Field Service Integration** 29.0 (`1ba1031e-eae9-4f20-b9d2-d19b6d1e3f29`); CDS and CRM are in the Base Application |
-| Distribution | Per-tenant extension, `target: Cloud` |
+| Distribution | Per-tenant extension, `target: Cloud` (test app `OnPrem`: it uses Microsoft's OnPrem-scoped mapping defaults and runs only in the dev container) |
 
 ## Environment
 
@@ -63,6 +63,14 @@ powershell -ExecutionPolicy Bypass -File tools\build.ps1 -Project app
 `tools\test.ps1 -FromHost` publishes both packages to bc29loc over HTTP and runs the test app through client services,
 from a normal PowerShell. Without `-FromHost` it uses Docker instead (BcContainerHelper, elevated PowerShell,
 prompts for the container user).
+
+No test needs a Dataverse environment. Unit tests that touch a Dataverse table call
+`DVI Test Library.UseTestDataverseConnection`, which stores the Dataverse tables in the Business Central database
+through the platform's test table connection. Integration tests also bind `DVI Dataverse Simulator`, which answers
+Microsoft's connection events and stamps Dataverse IDs and modified-on times, so the real pipeline runs end to end on
+Microsoft's default mappings. No test relies on another having run first: the test runner rolls back once per
+codeunit, not per test, and the service locator keeps replacements for the whole session
+(`DVI Test Library.UseRealImplementations`).
 
 `tools\build.ps1` refreshes `.alpackages`, compiles with CodeCop, UICop, AppSourceCop and PerTenantExtensionCop using
 `dvi.ruleset.json` (which includes the shared ruleset), then copies the fresh app package into

@@ -1,6 +1,8 @@
 namespace DataverseIntegration.Test;
 
 using DataverseIntegration.Core;
+using Microsoft.Finance.GeneralLedger.Setup;
+using Microsoft.Integration.D365Sales;
 using Microsoft.Integration.Dataverse;
 using Microsoft.Integration.SyncEngine;
 
@@ -9,6 +11,7 @@ codeunit 84000 "DVI Test Library"
     var
         TestConnectionTok: Label 'TEST', Locked = true;
         TestConnectionStringTok: Label '@@test@@', Locked = true;
+        IntegrationUserNameTok: Label 'DVI Integration User', Locked = true;
 
     /// <summary>
     /// Creates a Dataverse integration table mapping that the standard runner would run.
@@ -97,12 +100,102 @@ codeunit 84000 "DVI Test Library"
         SetDefaultTableConnection(TableConnectionType::CRM, TestConnectionTok);
     end;
 
-    local procedure RemoveMapping(MappingName: Code[20])
+    /// <summary>
+    /// Puts the real engine, runners and redirect back in the service locator, which keeps replacements for the whole
+    /// session, so that a test of the real pipeline does not run a fake another test codeunit put there.
+    /// </summary>
+    internal procedure UseRealImplementations()
+    var
+        RunnerDispatch: Codeunit "DVI Runner Dispatch";
+        TableSynch: Codeunit "DVI Table Synch.";
+        CouplingRunner: Codeunit "DVI Coupling Runner";
+        ServiceLocator: Codeunit "DVI Service Locator";
+    begin
+        ServiceLocator.ImplementRunnerDispatch(RunnerDispatch);
+        ServiceLocator.ImplementTableSynch(TableSynch);
+        ServiceLocator.ImplementCouplingRunner(CouplingRunner);
+    end;
+
+    /// <summary>
+    /// Marks the Dataverse connection as set up and enabled, without connecting, for tests that run the pipeline on
+    /// the test table connection.
+    /// </summary>
+    internal procedure EnableDataverseConnection()
+    var
+        CDSConnectionSetup: Record "CDS Connection Setup";
+    begin
+        if not CDSConnectionSetup.Get() then begin
+            CDSConnectionSetup.Init();
+            CDSConnectionSetup.Insert(false);
+        end;
+        CDSConnectionSetup."Is Enabled" := true;
+        CDSConnectionSetup."Authentication Type" := CDSConnectionSetup."Authentication Type"::Office365;
+        CDSConnectionSetup."User Name" := IntegrationUserNameTok;
+        CDSConnectionSetup.Modify(false);
+        CreateDataverseIntegrationUser();
+        CreateDataverseBaseCurrency();
+    end;
+
+    local procedure CreateDataverseIntegrationUser()
+    var
+        CRMSystemuser: Record "CRM Systemuser";
+    begin
+        CRMSystemuser.SetRange(InternalEMailAddress, IntegrationUserNameTok);
+        if not CRMSystemuser.IsEmpty() then
+            exit;
+        CRMSystemuser.Init();
+        CRMSystemuser.SystemUserId := CreateGuid();
+        CRMSystemuser.InternalEMailAddress := IntegrationUserNameTok;
+        CRMSystemuser.Insert(false);
+    end;
+
+    local procedure CreateDataverseBaseCurrency()
+    var
+        GeneralLedgerSetup: Record "General Ledger Setup";
+        CDSConnectionSetup: Record "CDS Connection Setup";
+        CRMConnectionSetup: Record "CRM Connection Setup";
+        CRMTransactioncurrency: Record "CRM Transactioncurrency";
+    begin
+        GeneralLedgerSetup.Get();
+        CRMTransactioncurrency.SetRange(ISOCurrencyCode, GeneralLedgerSetup."LCY Code");
+        if not CRMTransactioncurrency.FindFirst() then begin
+            CRMTransactioncurrency.Init();
+            CRMTransactioncurrency.TransactionCurrencyId := CreateGuid();
+            CRMTransactioncurrency.ISOCurrencyCode := CopyStr(GeneralLedgerSetup."LCY Code", 1, MaxStrLen(CRMTransactioncurrency.ISOCurrencyCode));
+            CRMTransactioncurrency.CurrencySymbol := CopyStr(GeneralLedgerSetup."LCY Code", 1, MaxStrLen(CRMTransactioncurrency.CurrencySymbol));
+            CRMTransactioncurrency.CurrencyName := GeneralLedgerSetup."LCY Code";
+            CRMTransactioncurrency.CurrencyPrecision := 2;
+            CRMTransactioncurrency.Insert(false);
+        end;
+        if not CRMConnectionSetup.Get() then begin
+            CRMConnectionSetup.Init();
+            CRMConnectionSetup.Insert(false);
+        end;
+        CRMConnectionSetup.BaseCurrencyId := CRMTransactioncurrency.TransactionCurrencyId;
+        CRMConnectionSetup.BaseCurrencySymbol := CopyStr(CRMTransactioncurrency.CurrencySymbol, 1, MaxStrLen(CRMConnectionSetup.BaseCurrencySymbol));
+        CRMConnectionSetup.BaseCurrencyPrecision := 2;
+        CRMConnectionSetup.CurrencyDecimalPrecision := 2;
+        CRMConnectionSetup.Modify(false);
+        CDSConnectionSetup.Get();
+        CDSConnectionSetup.BaseCurrencyId := CRMConnectionSetup.BaseCurrencyId;
+        CDSConnectionSetup.BaseCurrencySymbol := CRMConnectionSetup.BaseCurrencySymbol;
+        CDSConnectionSetup.BaseCurrencyPrecision := CRMConnectionSetup.BaseCurrencyPrecision;
+        CDSConnectionSetup.CurrencyDecimalPrecision := CRMConnectionSetup.CurrencyDecimalPrecision;
+        CDSConnectionSetup.Modify(false);
+    end;
+
+    /// <summary>
+    /// Removes a mapping with its field mappings, handler assignment, field converters and job log, so that a test starts from
+    /// a clean mapping whatever ran before it in the same codeunit.
+    /// </summary>
+    /// <param name="MappingName">The mapping name.</param>
+    internal procedure RemoveMapping(MappingName: Code[20])
     var
         IntegrationTableMapping: Record "Integration Table Mapping";
         IntegrationFieldMapping: Record "Integration Field Mapping";
         MappingAssignment: Record "DVI Mapping Assignment";
         FieldConverter: Record "DVI Field Converter";
+        IntegrationSynchJob: Record "Integration Synch. Job";
     begin
         if IntegrationTableMapping.Get(MappingName) then
             IntegrationTableMapping.Delete(false);
@@ -112,5 +205,7 @@ codeunit 84000 "DVI Test Library"
             MappingAssignment.Delete(false);
         FieldConverter.SetRange("Mapping Name", MappingName);
         FieldConverter.DeleteAll(false);
+        IntegrationSynchJob.SetRange("Integration Table Mapping Name", MappingName);
+        IntegrationSynchJob.DeleteAll(true);
     end;
 }
