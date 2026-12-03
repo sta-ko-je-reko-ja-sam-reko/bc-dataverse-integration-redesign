@@ -1,6 +1,7 @@
 namespace DataverseIntegration.Test;
 
 using Microsoft.Integration.D365Sales;
+using Microsoft.Integration.DynamicsFieldService;
 
 /// <summary>
 /// What Dataverse would do, for tests: connections open on the platform's test table connection, and Dataverse
@@ -328,21 +329,36 @@ codeunit 84025 "DVI Dataverse Simulation"
     /// <summary>
     /// Returns the modified-on time for a change: now, but at least one second after the record's previous one. Dataverse
     /// keeps modified-on times to the second, and Microsoft's comparison treats times less than 10 ms apart as equal, so
-    /// a change made right after a synchronization must not look like no change.
+    /// a change made right after a synchronization must not look like no change. The previous time is the later of the
+    /// stored record's and the copy being written: Dataverse sets it on the server, so a change written from an older copy
+    /// never moves it back.
     /// </summary>
     local procedure NextModifiedOn(var RecordRef: RecordRef) NextValue: DateTime
     var
-        FieldIndex: Integer;
+        StoredRecordRef: RecordRef;
         PreviousValue: DateTime;
+        StoredValue: DateTime;
     begin
         NextValue := CurrentDateTime();
+        PreviousValue := GetDateTime(RecordRef, ModifiedOnTok);
+        StoredRecordRef.Open(RecordRef.Number());
+        if StoredRecordRef.Get(RecordRef.RecordId()) then begin
+            StoredValue := GetDateTime(StoredRecordRef, ModifiedOnTok);
+            if StoredValue > PreviousValue then
+                PreviousValue := StoredValue;
+        end;
+        if (PreviousValue <> 0DT) and (NextValue < PreviousValue + 1000) then
+            NextValue := PreviousValue + 1000;
+    end;
+
+    local procedure GetDateTime(var RecordRef: RecordRef; FieldName: Text): DateTime
+    var
+        FieldIndex: Integer;
+    begin
         for FieldIndex := 1 to RecordRef.FieldCount() do
-            if RecordRef.FieldIndex(FieldIndex).Name() = ModifiedOnTok then begin
-                PreviousValue := RecordRef.FieldIndex(FieldIndex).Value();
-                if (PreviousValue <> 0DT) and (NextValue < PreviousValue + 1000) then
-                    NextValue := PreviousValue + 1000;
-                exit;
-            end;
+            if RecordRef.FieldIndex(FieldIndex).Name() = FieldName then
+                exit(RecordRef.FieldIndex(FieldIndex).Value());
+        exit(0DT);
     end;
 
     local procedure SetDateTime(var RecordRef: RecordRef; FieldName: Text; Value: DateTime)
@@ -508,5 +524,317 @@ codeunit 84025 "DVI Dataverse Simulation"
         RecordRef.GetTable(CRMAnnotation);
         SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
         RecordRef.SetTable(CRMAnnotation);
+    end;
+
+    /// <summary>
+    /// Gives a new field service bookable resource record the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="FSBookableResource">The record being inserted.</param>
+    internal procedure StampNewFSBookableResource(var FSBookableResource: Record "FS Bookable Resource")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSBookableResource);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(FSBookableResource);
+    end;
+
+    /// <summary>
+    /// Gives a changed field service bookable resource record the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="FSBookableResource">The record being modified.</param>
+    internal procedure StampChangedFSBookableResource(var FSBookableResource: Record "FS Bookable Resource")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSBookableResource);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(FSBookableResource);
+    end;
+
+    /// <summary>
+    /// Gives a new field service bookable resource booking record the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="FSBookableResourceBooking">The record being inserted.</param>
+    internal procedure StampNewFSBooking(var FSBookableResourceBooking: Record "FS Bookable Resource Booking")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSBookableResourceBooking);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(FSBookableResourceBooking);
+    end;
+
+    /// <summary>
+    /// Gives a changed field service bookable resource booking record the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="FSBookableResourceBooking">The record being modified.</param>
+    internal procedure StampChangedFSBooking(var FSBookableResourceBooking: Record "FS Bookable Resource Booking")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSBookableResourceBooking);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(FSBookableResourceBooking);
+    end;
+
+    /// <summary>
+    /// Gives a new field service booking status record the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="FSBookingStatus">The record being inserted.</param>
+    internal procedure StampNewFSBookingStatus(var FSBookingStatus: Record "FS Booking Status")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSBookingStatus);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(FSBookingStatus);
+    end;
+
+    /// <summary>
+    /// Gives a changed field service booking status record the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="FSBookingStatus">The record being modified.</param>
+    internal procedure StampChangedFSBookingStatus(var FSBookingStatus: Record "FS Booking Status")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSBookingStatus);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(FSBookingStatus);
+    end;
+
+    /// <summary>
+    /// Gives a new field service customer asset record the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="FSCustomerAsset">The record being inserted.</param>
+    internal procedure StampNewFSCustomerAsset(var FSCustomerAsset: Record "FS Customer Asset")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSCustomerAsset);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(FSCustomerAsset);
+    end;
+
+    /// <summary>
+    /// Gives a changed field service customer asset record the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="FSCustomerAsset">The record being modified.</param>
+    internal procedure StampChangedFSCustomerAsset(var FSCustomerAsset: Record "FS Customer Asset")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSCustomerAsset);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(FSCustomerAsset);
+    end;
+
+    /// <summary>
+    /// Gives a new field service incident type record the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="FSIncidentType">The record being inserted.</param>
+    internal procedure StampNewFSIncidentType(var FSIncidentType: Record "FS Incident Type")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSIncidentType);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(FSIncidentType);
+    end;
+
+    /// <summary>
+    /// Gives a changed field service incident type record the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="FSIncidentType">The record being modified.</param>
+    internal procedure StampChangedFSIncidentType(var FSIncidentType: Record "FS Incident Type")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSIncidentType);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(FSIncidentType);
+    end;
+
+    /// <summary>
+    /// Gives a new field service project task record the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="FSProjectTask">The record being inserted.</param>
+    internal procedure StampNewFSProjectTask(var FSProjectTask: Record "FS Project Task")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSProjectTask);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(FSProjectTask);
+    end;
+
+    /// <summary>
+    /// Gives a changed field service project task record the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="FSProjectTask">The record being modified.</param>
+    internal procedure StampChangedFSProjectTask(var FSProjectTask: Record "FS Project Task")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSProjectTask);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(FSProjectTask);
+    end;
+
+    /// <summary>
+    /// Gives a new field service warehouse record the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="FSWarehouse">The record being inserted.</param>
+    internal procedure StampNewFSWarehouse(var FSWarehouse: Record "FS Warehouse")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSWarehouse);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(FSWarehouse);
+    end;
+
+    /// <summary>
+    /// Gives a changed field service warehouse record the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="FSWarehouse">The record being modified.</param>
+    internal procedure StampChangedFSWarehouse(var FSWarehouse: Record "FS Warehouse")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSWarehouse);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(FSWarehouse);
+    end;
+
+    /// <summary>
+    /// Gives a new field service work order record the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="FSWorkOrder">The record being inserted.</param>
+    internal procedure StampNewFSWorkOrder(var FSWorkOrder: Record "FS Work Order")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSWorkOrder);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(FSWorkOrder);
+    end;
+
+    /// <summary>
+    /// Gives a changed field service work order record the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="FSWorkOrder">The record being modified.</param>
+    internal procedure StampChangedFSWorkOrder(var FSWorkOrder: Record "FS Work Order")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSWorkOrder);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(FSWorkOrder);
+    end;
+
+    /// <summary>
+    /// Gives a new field service work order incident record the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="FSWorkOrderIncident">The record being inserted.</param>
+    internal procedure StampNewFSWorkOrderIncident(var FSWorkOrderIncident: Record "FS Work Order Incident")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSWorkOrderIncident);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(FSWorkOrderIncident);
+    end;
+
+    /// <summary>
+    /// Gives a changed field service work order incident record the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="FSWorkOrderIncident">The record being modified.</param>
+    internal procedure StampChangedFSWorkOrderIncident(var FSWorkOrderIncident: Record "FS Work Order Incident")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSWorkOrderIncident);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(FSWorkOrderIncident);
+    end;
+
+    /// <summary>
+    /// Gives a new field service work order product record the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="FSWorkOrderProduct">The record being inserted.</param>
+    internal procedure StampNewFSWorkOrderProduct(var FSWorkOrderProduct: Record "FS Work Order Product")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSWorkOrderProduct);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(FSWorkOrderProduct);
+    end;
+
+    /// <summary>
+    /// Gives a changed field service work order product record the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="FSWorkOrderProduct">The record being modified.</param>
+    internal procedure StampChangedFSWorkOrderProduct(var FSWorkOrderProduct: Record "FS Work Order Product")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSWorkOrderProduct);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(FSWorkOrderProduct);
+    end;
+
+    /// <summary>
+    /// Gives a new field service work order service record the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="FSWorkOrderService">The record being inserted.</param>
+    internal procedure StampNewFSWorkOrderService(var FSWorkOrderService: Record "FS Work Order Service")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSWorkOrderService);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(FSWorkOrderService);
+    end;
+
+    /// <summary>
+    /// Gives a changed field service work order service record the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="FSWorkOrderService">The record being modified.</param>
+    internal procedure StampChangedFSWorkOrderService(var FSWorkOrderService: Record "FS Work Order Service")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSWorkOrderService);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(FSWorkOrderService);
+    end;
+
+    /// <summary>
+    /// Gives a new field service work order type record the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="FSWorkOrderType">The record being inserted.</param>
+    internal procedure StampNewFSWorkOrderType(var FSWorkOrderType: Record "FS Work Order Type")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSWorkOrderType);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(FSWorkOrderType);
+    end;
+
+    /// <summary>
+    /// Gives a changed field service work order type record the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="FSWorkOrderType">The record being modified.</param>
+    internal procedure StampChangedFSWorkOrderType(var FSWorkOrderType: Record "FS Work Order Type")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(FSWorkOrderType);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(FSWorkOrderType);
     end;
 }

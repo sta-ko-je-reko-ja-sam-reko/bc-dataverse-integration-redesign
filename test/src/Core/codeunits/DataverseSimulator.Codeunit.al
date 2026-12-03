@@ -2,6 +2,7 @@ namespace DataverseIntegration.Test;
 
 using Microsoft.Integration.D365Sales;
 using Microsoft.Integration.Dataverse;
+using Microsoft.Integration.DynamicsFieldService;
 using System.Threading;
 
 /// <summary>
@@ -290,5 +291,197 @@ codeunit 84023 "DVI Dataverse Simulator"
         DataverseSimulation: Codeunit "DVI Dataverse Simulation";
     begin
         DataverseSimulation.StampChangedNote(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Bookable Resource", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewFSBookableResource(var Rec: Record "FS Bookable Resource"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewFSBookableResource(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Bookable Resource", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedFSBookableResource(var Rec: Record "FS Bookable Resource"; var xRec: Record "FS Bookable Resource"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedFSBookableResource(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Bookable Resource Booking", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewFSBooking(var Rec: Record "FS Bookable Resource Booking"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewFSBooking(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Bookable Resource Booking", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedFSBooking(var Rec: Record "FS Bookable Resource Booking"; var xRec: Record "FS Bookable Resource Booking"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedFSBooking(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Booking Status", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewFSBookingStatus(var Rec: Record "FS Booking Status"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewFSBookingStatus(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Booking Status", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedFSBookingStatus(var Rec: Record "FS Booking Status"; var xRec: Record "FS Booking Status"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedFSBookingStatus(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Customer Asset", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewFSCustomerAsset(var Rec: Record "FS Customer Asset"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewFSCustomerAsset(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Customer Asset", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedFSCustomerAsset(var Rec: Record "FS Customer Asset"; var xRec: Record "FS Customer Asset"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedFSCustomerAsset(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Incident Type", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewFSIncidentType(var Rec: Record "FS Incident Type"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewFSIncidentType(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Incident Type", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedFSIncidentType(var Rec: Record "FS Incident Type"; var xRec: Record "FS Incident Type"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedFSIncidentType(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Project Task", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewFSProjectTask(var Rec: Record "FS Project Task"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewFSProjectTask(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Project Task", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedFSProjectTask(var Rec: Record "FS Project Task"; var xRec: Record "FS Project Task"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedFSProjectTask(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Warehouse", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewFSWarehouse(var Rec: Record "FS Warehouse"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewFSWarehouse(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Warehouse", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedFSWarehouse(var Rec: Record "FS Warehouse"; var xRec: Record "FS Warehouse"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedFSWarehouse(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Work Order", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewFSWorkOrder(var Rec: Record "FS Work Order"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewFSWorkOrder(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Work Order", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedFSWorkOrder(var Rec: Record "FS Work Order"; var xRec: Record "FS Work Order"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedFSWorkOrder(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Work Order Incident", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewFSWorkOrderIncident(var Rec: Record "FS Work Order Incident"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewFSWorkOrderIncident(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Work Order Incident", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedFSWorkOrderIncident(var Rec: Record "FS Work Order Incident"; var xRec: Record "FS Work Order Incident"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedFSWorkOrderIncident(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Work Order Product", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewFSWorkOrderProduct(var Rec: Record "FS Work Order Product"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewFSWorkOrderProduct(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Work Order Product", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedFSWorkOrderProduct(var Rec: Record "FS Work Order Product"; var xRec: Record "FS Work Order Product"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedFSWorkOrderProduct(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Work Order Service", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewFSWorkOrderService(var Rec: Record "FS Work Order Service"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewFSWorkOrderService(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Work Order Service", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedFSWorkOrderService(var Rec: Record "FS Work Order Service"; var xRec: Record "FS Work Order Service"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedFSWorkOrderService(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Work Order Type", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewFSWorkOrderType(var Rec: Record "FS Work Order Type"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewFSWorkOrderType(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"FS Work Order Type", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedFSWorkOrderType(var Rec: Record "FS Work Order Type"; var xRec: Record "FS Work Order Type"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedFSWorkOrderType(Rec);
     end;
 }

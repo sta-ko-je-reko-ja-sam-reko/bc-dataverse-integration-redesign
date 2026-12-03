@@ -92,9 +92,9 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         // [THEN] The next run reports the order unchanged
         LimitToOrder(OrderMapping, SalesHeader."No.", '', CRMSalesorder.SalesOrderId);
         CouplingBefore := TestLibrary.DescribeCoupling(SalesOrderMappingTok, SalesHeader.RecordId());
-        ClearJobLog();
+        TestLibrary.ClearJobLog();
         TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", OrderMapping);
-        Assert.AreEqual(0, ChangedRecords(), 'The next run must report the order unchanged. Before: ' + CouplingBefore + 'After: ' + TestLibrary.DescribeCoupling(SalesOrderMappingTok, SalesHeader.RecordId()) + 'Jobs: ' + TestLibrary.DescribeJobs());
+        Assert.AreEqual(0, TestLibrary.ChangedRecords(), 'The next run must report the order unchanged. Before: ' + CouplingBefore + 'After: ' + TestLibrary.DescribeCoupling(SalesOrderMappingTok, SalesHeader.RecordId()) + 'Jobs: ' + TestLibrary.DescribeJobs());
     end;
 
     [Test]
@@ -158,7 +158,7 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         Initialize(true);
         CompanyId := TestData.CreateDataverseCompany();
         CreateSalesOrderMappings(OrderMapping);
-        CreateCoupledCustomer(Customer, CRMAccount);
+        TestData.CreateCoupledPostingCustomer(Customer, CRMAccount);
         CreateCoupledItem(Item, CRMProduct);
         SalesReceivablesSetup.Get();
         SalesReceivablesSetup."Freight G/L Acc. No." := LibraryERM.CreateGLAccountWithSalesSetup();
@@ -214,9 +214,9 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         // [THEN] The next run reports both unchanged
         LimitToOrder(OrderMapping, SalesHeader."No.", '', CRMSalesorder.SalesOrderId);
         CouplingBefore := TestLibrary.DescribeCoupling(SalesOrderMappingTok, SalesHeader.RecordId());
-        ClearJobLog();
+        TestLibrary.ClearJobLog();
         TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", OrderMapping);
-        Assert.AreEqual(0, ChangedRecords(), 'The next run must report the orders unchanged. Before: ' + CouplingBefore + 'Jobs: ' + TestLibrary.DescribeJobs());
+        Assert.AreEqual(0, TestLibrary.ChangedRecords(), 'The next run must report the orders unchanged. Before: ' + CouplingBefore + 'Jobs: ' + TestLibrary.DescribeJobs());
     end;
 
     [Test]
@@ -237,7 +237,7 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         Initialize(true);
         CompanyId := TestData.CreateDataverseCompany();
         CreateSalesOrderMappings(OrderMapping);
-        CreateCoupledCustomer(Customer, CRMAccount);
+        TestData.CreateCoupledPostingCustomer(Customer, CRMAccount);
         LibraryInventory.CreateItem(WriteInItem);
         SalesReceivablesSetup.Get();
         SalesReceivablesSetup."Write-in Product Type" := SalesReceivablesSetup."Write-in Product Type"::Item;
@@ -293,7 +293,7 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         Initialize(false);
         CompanyId := TestData.CreateDataverseCompany();
         CreateSalesOrderMappings(OrderMapping);
-        CreateCoupledCustomer(Customer, CRMAccount);
+        TestData.CreateCoupledPostingCustomer(Customer, CRMAccount);
         CreateCoupledItem(Item, CRMProduct);
         CreateOrder(Customer, SalesHeader);
         AddItemLine(SalesHeader, Item, 2, SalesLine);
@@ -349,7 +349,7 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         CompanyId := TestData.CreateDataverseCompany();
         CreateSalesOrderMappings(OrderMapping);
         CreateInvoiceMappings(InvoiceMapping);
-        CreateCoupledCustomer(Customer, CRMAccount);
+        TestData.CreateCoupledPostingCustomer(Customer, CRMAccount);
         TestData.CreateCoupledSalesperson('DVISP06', SalespersonPurchaser, CRMSystemuser);
         CreateCoupledItem(Item, CRMProduct);
         CRMSynchHelper.FindCRMPriceListByCurrencyCode(CRMPricelevel, '');
@@ -406,7 +406,7 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         Initialize(true);
         TestData.CreateDataverseCompany();
         CreateInvoiceMappings(InvoiceMapping);
-        CreateCoupledCustomer(Customer, CRMAccount);
+        TestData.CreateCoupledPostingCustomer(Customer, CRMAccount);
         Customer."Prices Including VAT" := true;
         Customer.Modify(false);
         CreateCoupledItem(Item, CRMProduct);
@@ -456,7 +456,7 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         CustomerMapping.Get(TestData.CustomerMappingName());
         CustomerMapping."Synch. Only Coupled Records" := false;
         CustomerMapping.Modify(false);
-        CreateCustomer(Customer);
+        TestData.CreatePostingCustomer(Customer);
         LibraryInventory.CreateItem(Item);
         CoupleUnitOfMeasure(Item."Base Unit of Measure");
         PostInvoice(Customer, Item, 1, 10, SalesInvoiceHeader);
@@ -492,7 +492,7 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         CreateInvoiceMappings(InvoiceMapping);
         CustomerMapping.Get(TestData.CustomerMappingName());
         Assert.IsTrue(CustomerMapping."Synch. Only Coupled Records", 'The default CUSTOMER mapping must synchronize only coupled records.');
-        CreateCustomer(Customer);
+        TestData.CreatePostingCustomer(Customer);
         CreateCoupledItem(Item, CRMProduct);
         PostInvoice(Customer, Item, 1, 10, SalesInvoiceHeader);
         TestData.LimitToCustomer(CustomerMapping, Customer."No.", NoAccountId);
@@ -527,7 +527,7 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         Initialize(true);
         TestData.CreateDataverseCompany();
         CreateInvoiceMappings(InvoiceMapping);
-        CreateCoupledCustomer(Customer, CRMAccount);
+        TestData.CreateCoupledPostingCustomer(Customer, CRMAccount);
         CreateCoupledItem(Item, CRMProduct);
         PostInvoice(Customer, Item, 1, 10, SalesInvoiceHeader);
         LimitToInvoice(InvoiceMapping, SalesInvoiceHeader."No.");
@@ -538,7 +538,7 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         DataverseLines := CRMInvoicedetail.Count();
 
         // [WHEN] The posted sales invoice line mapping runs on its own
-        ClearJobLog();
+        TestLibrary.ClearJobLog();
         TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", LineMapping);
 
         // [THEN] The lines are skipped without errors
@@ -573,7 +573,7 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         Initialize(true);
         CreateSalesOrderMappings(OrderMapping);
         CreateInvoiceMappings(InvoiceMapping);
-        CreateCoupledCustomer(Customer, CRMAccount);
+        TestData.CreateCoupledPostingCustomer(Customer, CRMAccount);
         CreateCoupledItem(Item, CRMProduct);
         CreateOrder(Customer, SalesHeader);
         AddItemLine(SalesHeader, Item, 1, SalesLine);
@@ -691,7 +691,7 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         CRMProduct: Record "CRM Product";
         SalesLine: Record "Sales Line";
     begin
-        CreateCoupledCustomer(Customer, CRMAccount);
+        TestData.CreateCoupledPostingCustomer(Customer, CRMAccount);
         TestData.CreateCoupledSalesperson(SalespersonCode, SalespersonPurchaser, CRMSystemuser);
         CreateCoupledItem(FirstItem, CRMProduct);
         CreateCoupledItem(SecondItem, CRMProduct);
@@ -703,22 +703,6 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         SalesLine.Modify(true);
         AddItemLine(SalesHeader, SecondItem, 1, SalesLine);
         LibrarySales.ReleaseSalesDocument(SalesHeader);
-    end;
-
-    local procedure CreateCustomer(var Customer: Record Customer)
-    begin
-        LibrarySales.CreateCustomer(Customer);
-        Customer."Payment Terms Code" := '';
-        Customer."Shipment Method Code" := '';
-        Customer."Shipping Agent Code" := '';
-        Customer.Modify(false);
-    end;
-
-    local procedure CreateCoupledCustomer(var Customer: Record Customer; var CRMAccount: Record "CRM Account")
-    begin
-        CreateCustomer(Customer);
-        TestData.CreateAccount(CRMAccount);
-        TestData.Couple(Customer.RecordId(), CRMAccount.AccountId, CRMAccount.ModifiedOn, TestData.CustomerMappingName());
     end;
 
     local procedure CreateCoupledItem(var Item: Record Item; var CRMProduct: Record "CRM Product")
@@ -883,24 +867,6 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         Item.SetRange("No.", ItemNo);
         ItemMapping.SetTableFilter(Item.GetView());
         ItemMapping.Modify(false);
-    end;
-
-    local procedure ClearJobLog()
-    var
-        IntegrationSynchJob: Record "Integration Synch. Job";
-    begin
-        IntegrationSynchJob.DeleteAll();
-    end;
-
-    local procedure ChangedRecords() Changed: Integer
-    var
-        IntegrationSynchJob: Record "Integration Synch. Job";
-    begin
-        IntegrationSynchJob.SetRange(Type, IntegrationSynchJob.Type::Synchronization);
-        if IntegrationSynchJob.FindSet() then
-            repeat
-                Changed += IntegrationSynchJob.Inserted + IntegrationSynchJob.Modified + IntegrationSynchJob.Deleted + IntegrationSynchJob.Failed;
-            until IntegrationSynchJob.Next() = 0;
     end;
 
     local procedure FailedRecords(MappingName: Code[20]) Failed: Integer

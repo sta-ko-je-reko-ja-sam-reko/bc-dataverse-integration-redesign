@@ -281,12 +281,40 @@ codeunit 84027 "DVI Dataverse Test Data"
     end;
 
     /// <summary>
+    /// Creates a customer that documents can be posted for, with the posting groups of Microsoft's test library and
+    /// without payment terms, shipment method or shipping agent, so that no Dataverse option needs a mapping.
+    /// </summary>
+    /// <param name="Customer">Receives the customer.</param>
+    internal procedure CreatePostingCustomer(var Customer: Record Customer)
+    var
+        LibrarySales: Codeunit "Library - Sales";
+    begin
+        LibrarySales.CreateCustomer(Customer);
+        Customer."Payment Terms Code" := '';
+        Customer."Shipment Method Code" := '';
+        Customer."Shipping Agent Code" := '';
+        Customer.Modify(false);
+    end;
+
+    /// <summary>
+    /// Creates a customer that documents can be posted for, coupled to a new Dataverse account.
+    /// </summary>
+    /// <param name="Customer">Receives the customer.</param>
+    /// <param name="CRMAccount">Receives the account.</param>
+    internal procedure CreateCoupledPostingCustomer(var Customer: Record Customer; var CRMAccount: Record "CRM Account")
+    begin
+        CreatePostingCustomer(Customer);
+        CreateAccount(CRMAccount);
+        Couple(Customer.RecordId(), CRMAccount.AccountId, CRMAccount.ModifiedOn, CustomerMappingTok);
+    end;
+
+    /// <summary>
     /// Creates a Dataverse account of the customer type, as the CUSTOMER mapping leaves it.
     /// </summary>
     /// <param name="CRMAccount">Receives the account.</param>
     internal procedure CreateAccount(var CRMAccount: Record "CRM Account")
     begin
-        CRMAccount.Init();
+        Clear(CRMAccount);
         CRMAccount.Name := BeforeTheChangeTok;
         CRMAccount.CustomerTypeCode := CRMAccount.CustomerTypeCode::Customer;
         CRMAccount.Insert(false);

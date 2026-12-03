@@ -21,7 +21,6 @@ pageextension 80802 "DVI FS Service Item Card" extends "Service Item Card"
             group(DVIFieldService)
             {
                 Caption = 'Field Service';
-                Visible = DVIFSShowGroup;
 
                 action(DVIFSOpenIntegrationRecord)
                 {
@@ -122,7 +121,6 @@ pageextension 80802 "DVI FS Service Item Card" extends "Service Item Card"
             group(DVIFSCategory)
             {
                 Caption = 'Field Service';
-                Visible = DVIFSShowGroup;
 
                 actionref(DVIFSSynchronize_Promoted; DVIFSSynchronize)
                 {
@@ -142,7 +140,6 @@ pageextension 80802 "DVI FS Service Item Card" extends "Service Item Card"
     var
         DVIFSRecordActions: Codeunit "DVI Record Actions";
         DVIFSActive: Boolean;
-        DVIFSShowGroup: Boolean;
         DVIFSShowOpen: Boolean;
         DVIFSShowSynchronize: Boolean;
         DVIFSShowSetUpCoupling: Boolean;
@@ -157,7 +154,6 @@ pageextension 80802 "DVI FS Service Item Card" extends "Service Item Card"
     begin
         DVIFSRecordActions.Refresh(Rec.RecordId(), Database::"FS Customer Asset");
         DVIFSActive := DVIFSRecordActions.IsActive();
-        DVIFSShowGroup := DVIFSRecordActions.ShowGroup();
         DVIFSShowOpen := DVIFSRecordActions.CanOpen();
         DVIFSShowSynchronize := DVIFSRecordActions.CanSynchronize();
         DVIFSShowSetUpCoupling := DVIFSRecordActions.CanSetUpCoupling();

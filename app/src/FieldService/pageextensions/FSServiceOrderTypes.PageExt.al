@@ -21,7 +21,6 @@ pageextension 80805 "DVI FS Service Order Types" extends "Service Order Types"
             group(DVIFieldService)
             {
                 Caption = 'Field Service';
-                Visible = DVIFSShowGroup;
 
                 action(DVIFSOpenIntegrationRecord)
                 {
@@ -151,7 +150,6 @@ pageextension 80805 "DVI FS Service Order Types" extends "Service Order Types"
             group(DVIFSCategory)
             {
                 Caption = 'Field Service';
-                Visible = DVIFSShowGroup;
 
                 actionref(DVIFSSynchronize_Promoted; DVIFSSynchronize)
                 {
@@ -171,7 +169,6 @@ pageextension 80805 "DVI FS Service Order Types" extends "Service Order Types"
     var
         DVIFSRecordActions: Codeunit "DVI Record Actions";
         DVIFSActive: Boolean;
-        DVIFSShowGroup: Boolean;
         DVIFSShowOpen: Boolean;
         DVIFSShowSynchronize: Boolean;
         DVIFSShowSetUpCoupling: Boolean;
@@ -188,7 +185,6 @@ pageextension 80805 "DVI FS Service Order Types" extends "Service Order Types"
     begin
         DVIFSRecordActions.Refresh(Rec.RecordId(), Database::"FS Work Order Type");
         DVIFSActive := DVIFSRecordActions.IsActive();
-        DVIFSShowGroup := DVIFSRecordActions.ShowGroup();
         DVIFSShowOpen := DVIFSRecordActions.CanOpen();
         DVIFSShowSynchronize := DVIFSRecordActions.CanSynchronize();
         DVIFSShowSetUpCoupling := DVIFSRecordActions.CanSetUpCoupling();

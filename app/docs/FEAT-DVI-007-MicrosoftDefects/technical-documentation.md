@@ -34,6 +34,8 @@ with what proves the redesign does not have it: a unit test, a case of an integr
 | 17 | `AreFieldsRelatedToMappedTables` raises an error when a related table has no mapping | CRM field transfer | The coupled-key converter declines instead | By design (`DVI Coupled Key Converter.AppliesTo`) |
 | 18 | Engine re-entry from inside engine events (`SynchRecordsToIntegrationTable`), `Commit` and `Sleep` inside events | CRM / FS subscribers | Follow-ups, prerequisites, completion steps | `DVI Sync Context Tests`, `DVI Sales Document Tests.Completion…` |
 | 19 | A completely shipped order is fulfilled only through an internal, on-premises .NET helper | CRM subscriber | Not available in the cloud; documented | Known limitation of FEAT-DVI-005b |
+| 20 | After a work order product raised from 3 to 5 is posted again, the consumed quantity written back is 8: the posted quantity is added to the quantity already consumed, which already holds the first posting | FS subscribers on project usage (`OnAfterApplyUsage`, `OnAfterPostJnlLines`) | Not redesigned: Microsoft's subscriber runs on the posting itself; documented | Known limitation; FEAT-DVI-006 integration test TEST-06 does not assert the consumed quantity |
+| 21 | When both sides of a bidirectional coupling changed but no mapped field differs, the record is handled as unchanged and the coupling is stamped with both sides' current times, so the change on the other side is never synchronized back (a work order product deleted in Field Service while its service order was touched in Business Central is never removed) | `Integration Rec. Synch. Invoke` (unchanged after transfer) | The unchanged step keeps the both-modified adjustment that a modify uses, so the other direction still sees its change | FEAT-DVI-006 integration test TEST-08 |
 
 ## Objects
 
@@ -45,5 +47,6 @@ with what proves the redesign does not have it: a unit test, a case of an integr
 
 ## Known Limitations
 
-- Defects 12–14 and 16 need a Dataverse environment and are covered by the integration test plans.
+- Defects 12–14 and 16 are proved by the FEAT-DVI-006 integration tests against the simulated Dataverse.
+- Defect 20 is left to Microsoft; replacing the write-back would mean switching off Microsoft's subscriber.
 - Verified by compilation; the unit tests run with `tools\test.ps1`.
