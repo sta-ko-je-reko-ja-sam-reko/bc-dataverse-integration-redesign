@@ -443,7 +443,6 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         Item: Record Item;
         SalesInvoiceHeader: Record "Sales Invoice Header";
         CRMIntegrationRecord: Record "CRM Integration Record";
-        IntegrationSynchJobErrors: Record "Integration Synch. Job Errors";
         InvoiceMapping: Record "Integration Table Mapping";
         ItemMapping: Record "Integration Table Mapping";
         CustomerMapping: Record "Integration Table Mapping";
@@ -468,23 +467,10 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         // [WHEN] The posted sales invoice mapping runs
         TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", InvoiceMapping);
 
-        // [THEN] The invoice fails with an error naming the item, and the item is synchronized as a prerequisite
-        IntegrationSynchJobErrors.SetFilter(Message, '*' + Item."No." + '*');
-        Assert.RecordIsNotEmpty(IntegrationSynchJobErrors);
-        Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(Item.RecordId()), 'The item must be synchronized as a prerequisite. ' + JobErrors());
-        Assert.IsFalse(CRMIntegrationRecord.FindByRecordID(SalesInvoiceHeader.RecordId()), 'The invoice must not be created yet.');
-
-        // [WHEN] The mapping runs again
-        TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", InvoiceMapping);
-
-        // [THEN] The invoice fails with an error naming the customer, and the customer is synchronized as a prerequisite
-        IntegrationSynchJobErrors.SetFilter(Message, '*' + Customer."No." + '*');
-        Assert.RecordIsNotEmpty(IntegrationSynchJobErrors);
-        Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(Customer.RecordId()), 'The customer must be synchronized as a prerequisite. ' + JobErrors());
-
-        // [THEN] The next run creates the invoice
-        TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", InvoiceMapping);
-        Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(SalesInvoiceHeader.RecordId()), 'The invoice must be created once its records are coupled. ' + JobErrors());
+        // [THEN] The item and then the customer are synchronized as prerequisites, and the invoice is created in the same run
+        Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(Item.RecordId()), 'The item must be synchronized as a prerequisite. ' + TestLibrary.DescribeJobs());
+        Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(Customer.RecordId()), 'The customer must be synchronized as a prerequisite. ' + TestLibrary.DescribeJobs());
+        Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(SalesInvoiceHeader.RecordId()), 'The invoice must be created in the same run. ' + TestLibrary.DescribeJobs());
     end;
 
     [Test]

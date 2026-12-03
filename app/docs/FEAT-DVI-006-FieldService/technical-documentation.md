@@ -45,7 +45,10 @@ sales invoice is sent to Dataverse (`DVI Invoice Handler`, FEAT-DVI-005b).
 `DVI FS Value Converter` (value 5 of `DVI Value Converter`, before the generic converters) is the default for:
 work order status (not sent; received as Pending / In Process / Finished), durations in minutes ↔ hours, the creation
 date, quantities and durations net of consumed and invoiced quantities for journal lines (nothing to invoice on budget
-lines), descriptions, units ↔ item units of measure, incidents ↔ service item line numbers.
+lines), descriptions, units ↔ item units of measure, incidents ↔ service item line numbers, and a service line's
+*No.* ↔ the coupled item of a work order product or service and the coupled resource of a booking (its table
+relation depends on the line type, so the generic coupled-key converter cannot resolve it when the mapping is
+switched).
 
 ### Reset
 

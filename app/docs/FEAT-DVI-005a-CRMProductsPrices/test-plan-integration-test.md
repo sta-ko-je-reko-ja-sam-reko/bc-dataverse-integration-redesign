@@ -30,10 +30,10 @@ connected to a Dynamics 365 Sales test environment.
 ## TEST-03 — Unit before its unit group
 - **Given** unit group mapping enabled and an item whose unit group is not synchronized
 - **When** only the unit mapping runs
-- **Then** the unit fails with the "not synchronized" error, the unit group is synchronized as a prerequisite in the
-  same job, and the next run of the unit mapping succeeds
+- **Then** the unit group is synchronized as a prerequisite and the unit is tried again and synchronized in the same
+  run
 
-**Automation:** `DVI CRM Products Int. Tests.UnitBeforeItsUnitGroupQueuesTheGroupAndSucceedsNextTime`
+**Automation:** `DVI CRM Products Int. Tests.UnitBeforeItsUnitGroupSynchronizesTheGroupAndTheUnitInTheSameRun`
 
 ## TEST-04 — New product from Dataverse
 - **Given** a new product in Dataverse and an item template with a number series
@@ -60,8 +60,7 @@ connected to a Dynamics 365 Sales test environment.
 ## TEST-07 — Price list with an uncoupled product
 - **Given** a price list line for an item that is not coupled and is inside the item mapping's filter
 - **When** the price list mapping runs
-- **Then** the price list fails with an error naming the item, the item is synchronized as a prerequisite, and the next
-  run succeeds
+- **Then** the item is synchronized as a prerequisite and the price list is tried again and created in the same run
 
 **Automation:** manual — needs the new sales pricing experience.
 
@@ -94,4 +93,4 @@ connected to a Dynamics 365 Sales test environment.
 
 **Automation:** `DVI CRM Products Int. Tests.SalesPagesShowTheRedesignedGroup` (item, resource, customer price group and opportunity pages) and `DVI CRM Products Int. Tests.ProductIsHiddenOnAMappingFromDataverse`. The price list pages stay manual.
 
-**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 123 of 123 tests in the test app).
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 125 of 125 tests in the test app).

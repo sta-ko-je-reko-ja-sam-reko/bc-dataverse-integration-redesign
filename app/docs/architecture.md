@@ -196,7 +196,10 @@ enum value and it takes part in that choice. Details in `FEAT-DVI-003-ValueConve
 - **No re-entering the engine from a step.** A step that needs a dependent record synchronized (price list lines
   after a price list, invoice lines after an invoice, service lines after a work order) adds it to the context's
   follow-up queue; the pipeline processes the queue after the record's own transaction. A **prerequisite**
-  (`AddPrerequisite`) is a follow-up that survives the failure of the record that queued it. A **completion step**
+  (`AddPrerequisite`) is a follow-up that survives the failure of the record that queued it: the pipeline synchronizes
+  it and tries the failed record again in the same run, as long as each attempt queues prerequisites not tried before
+  (at most five attempts), because a later run would not read the record again once the watermark has moved past it.
+  A **completion step**
   (`AddCompletion`, `DVI IRecordCompletion`) runs for the record itself after all its follow-ups, for work that needs
   them done, such as a document's totals after its lines; the coupling is re-stamped afterwards, so these changes are
   not seen as edits in the next run.

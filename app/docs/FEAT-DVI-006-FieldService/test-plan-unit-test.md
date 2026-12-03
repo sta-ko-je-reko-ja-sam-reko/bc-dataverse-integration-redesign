@@ -35,4 +35,18 @@
 ## TEST-10 — Service orders with changed lines are found
 **Automation:** `DVI Field Service Tests.ServiceOrdersWithChangedLinesAreFound`
 
-**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 123 of 123 tests in the test app).
+## TEST-11 — Service line numbers get the Field Service converter
+- **Given** service line mappings with *No.* ↔ product, service and bookable resource
+- **When** they are switched
+- **Then** each *No.* field gets the Field Service converter, not a direct copy
+
+**Automation:** `DVI Field Service Tests.ServiceLineNumberFieldsGetTheFieldServiceConverter`
+
+## TEST-12 — A service line's number is the coupled item or resource
+- **Given** an item coupled to a product and a resource coupled to a bookable resource
+- **When** the product, the bookable resource and the item's number are converted
+- **Then** the product gives the item's number, the bookable resource the resource's, and the item's number the product
+
+**Automation:** `DVI Field Service Tests.ServiceLineNumberIsTheCoupledItemOrResource`
+
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 125 of 125 tests in the test app).

@@ -131,6 +131,7 @@ codeunit 84000 "DVI Test Library"
     /// <param name="IntegrationTableMapping">The mapping.</param>
     internal procedure RunMapping(CodeunitId: Integer; var IntegrationTableMapping: Record "Integration Table Mapping")
     begin
+        IntegrationTableMapping.Get(IntegrationTableMapping.Name);
         Codeunit.Run(CodeunitId, IntegrationTableMapping);
         UseTestDataverseConnection();
     end;

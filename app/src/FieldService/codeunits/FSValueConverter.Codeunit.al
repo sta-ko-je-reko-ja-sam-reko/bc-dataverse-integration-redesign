@@ -6,6 +6,7 @@ using Microsoft.Integration.Dataverse;
 using Microsoft.Integration.DynamicsFieldService;
 using Microsoft.Inventory.Item;
 using Microsoft.Projects.Project.Journal;
+using Microsoft.Projects.Resources.Resource;
 using Microsoft.Service.Document;
 
 codeunit 80832 "DVI FS Value Converter" implements "DVI IValueConverter"
@@ -15,6 +16,8 @@ codeunit 80832 "DVI FS Value Converter" implements "DVI IValueConverter"
     var
         UnitNotCoupledErr: Label 'The Field Service unit %1 is not coupled to an item unit of measure.', Comment = '%1 = unit ID';
         ItemUnitNotCoupledErr: Label 'The item unit of measure %1 %2 is not coupled to a Field Service unit.', Comment = '%1 = item number, %2 = unit of measure code';
+        LineRecordNotCoupledErr: Label 'The Dataverse record %1 is not coupled to a %2 in Business Central.', Comment = '%1 = Dataverse ID, %2 = table caption (item or resource)';
+        ItemNotCoupledErr: Label 'The item %1 is not coupled to a Dataverse product.', Comment = '%1 = item number';
 
     procedure AppliesTo(var Context: Codeunit "DVI Sync Context"; var SourceFieldRef: FieldRef; var DestinationFieldRef: FieldRef): Boolean
     begin
@@ -81,6 +84,10 @@ codeunit 80832 "DVI FS Value Converter" implements "DVI IValueConverter"
                     exit(false);
             15:
                 NewValue := FSUnitOf(SourceRecordRef);
+            16:
+                NewValue := ServiceLineNoOf(SourceTableIdOf(SourceFieldRef), SourceFieldRef.Value());
+            17:
+                NewValue := ProductOfItem(CopyStr(Format(SourceFieldRef.Value()), 1, 20));
             else
                 exit(false);
         end;
@@ -88,7 +95,10 @@ codeunit 80832 "DVI FS Value Converter" implements "DVI IValueConverter"
     end;
 
     /// <summary>
-    /// Returns the rule that converts a field pair, or 0 when this converter does not apply.
+    /// Returns the rule that converts a field pair, or 0 when this converter does not apply. A service line's No. is
+    /// converted here, from the coupled item of a work order product or service and the coupled resource of a booking:
+    /// its table relation depends on the line type, so the generic coupled-key converter cannot resolve it when the
+    /// mapping is switched.
     /// </summary>
     /// <param name="SourceFieldRef">The source field.</param>
     /// <param name="DestinationFieldRef">The destination field.</param>
@@ -143,6 +153,12 @@ codeunit 80832 "DVI FS Value Converter" implements "DVI IValueConverter"
                 exit(14);
             (SourceTableId = Database::"Service Line") and (DestinationTableId in [Database::"FS Work Order Product", Database::"FS Work Order Service"]) and (SourceFieldRef.Number() = ServiceLine.FieldNo("Unit of Measure Code")):
                 exit(15);
+            (SourceTableId in [Database::"FS Work Order Product", Database::"FS Work Order Service", Database::"FS Bookable Resource Booking"]) and (DestinationTableId = Database::"Service Line") and
+            (DestinationFieldRef.Number() = ServiceLine.FieldNo("No.")) and (SourceFieldRef.Type() = FieldType::GUID):
+                exit(16);
+            (SourceTableId = Database::"Service Line") and (DestinationTableId in [Database::"FS Work Order Product", Database::"FS Work Order Service"]) and
+            (SourceFieldRef.Number() = ServiceLine.FieldNo("No.")) and (DestinationFieldRef.Type() = FieldType::GUID):
+                exit(17);
         end;
         exit(0);
     end;
@@ -310,6 +326,52 @@ codeunit 80832 "DVI FS Value Converter" implements "DVI IValueConverter"
         if not CRMUom.Get(UnitId) then
             Error(ItemUnitNotCoupledErr, ServiceLine."No.", ServiceLine."Unit of Measure Code");
         exit(CRMUom.UoMId);
+    end;
+
+    local procedure ServiceLineNoOf(SourceTableId: Integer; IntegrationId: Guid): Code[20]
+    var
+        CRMIntegrationRecord: Record "CRM Integration Record";
+        Item: Record Item;
+        Resource: Record Resource;
+        LocalRecordId: RecordId;
+        LocalTableId: Integer;
+    begin
+        if IsNullGuid(IntegrationId) then
+            exit('');
+        LocalTableId := Database::Item;
+        if SourceTableId = Database::"FS Bookable Resource Booking" then
+            LocalTableId := Database::Resource;
+        if not CRMIntegrationRecord.FindRecordIDFromID(IntegrationId, LocalTableId, LocalRecordId) then
+            if LocalTableId = Database::Item then
+                Error(LineRecordNotCoupledErr, IntegrationId, Item.TableCaption())
+            else
+                Error(LineRecordNotCoupledErr, IntegrationId, Resource.TableCaption());
+        if LocalTableId = Database::Item then begin
+            Item.SetLoadFields("No.");
+            Item.Get(LocalRecordId);
+            exit(Item."No.");
+        end;
+        Resource.SetLoadFields("No.");
+        Resource.Get(LocalRecordId);
+        exit(Resource."No.");
+    end;
+
+    local procedure ProductOfItem(ItemNo: Code[20]) ProductId: Guid
+    var
+        Item: Record Item;
+        CRMIntegrationRecord: Record "CRM Integration Record";
+    begin
+        if ItemNo = '' then
+            exit;
+        Item.SetLoadFields("No.");
+        Item.Get(ItemNo);
+        if not CRMIntegrationRecord.FindIDFromRecordID(Item.RecordId(), ProductId) then
+            Error(ItemNotCoupledErr, ItemNo);
+    end;
+
+    local procedure SourceTableIdOf(var SourceFieldRef: FieldRef): Integer
+    begin
+        exit(SourceFieldRef.Record().Number());
     end;
 
     local procedure IsWorkOrderIncidentField(TableId: Integer; FieldNo: Integer): Boolean
