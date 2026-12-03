@@ -1,7 +1,9 @@
 namespace DataverseIntegration.Test;
 
 using DataverseIntegration.Core;
+using Microsoft.CRM.BusinessRelation;
 using Microsoft.CRM.Contact;
+using Microsoft.CRM.Setup;
 using Microsoft.CRM.Team;
 using Microsoft.Finance.Currency;
 using Microsoft.Finance.GeneralLedger.Setup;
@@ -9,6 +11,7 @@ using Microsoft.Integration.D365Sales;
 using Microsoft.Integration.Dataverse;
 using Microsoft.Integration.SyncEngine;
 using Microsoft.Sales.Customer;
+using System.Environment;
 
 /// <summary>
 /// Business Central and simulated Dataverse records for the integration tests: Microsoft's default mappings switched
@@ -20,6 +23,8 @@ codeunit 84027 "DVI Dataverse Test Data"
         TestLibrary: Codeunit "DVI Test Library";
         CustomerMappingTok: Label 'CUSTOMER', Locked = true;
         ContactMappingTok: Label 'CONTACT', Locked = true;
+        VendorMappingTok: Label 'VENDOR', Locked = true;
+        SalespeopleMappingTok: Label 'SALESPEOPLE', Locked = true;
         BeforeTheChangeTok: Label 'Before the change', Locked = true;
 
     /// <summary>
@@ -51,6 +56,123 @@ codeunit 84027 "DVI Dataverse Test Data"
         CDSSetupDefaults.ResetContactContactMapping(ContactMappingTok, false, false);
         IntegrationTableMapping.Get(ContactMappingTok);
         DefaultAssignment.SwitchToRedesigned(IntegrationTableMapping);
+    end;
+
+    /// <summary>
+    /// Creates Microsoft's default CURRENCY mapping under a name and switches it to the redesigned synchronization.
+    /// </summary>
+    /// <param name="MappingName">The mapping name.</param>
+    /// <param name="IntegrationTableMapping">Receives the mapping.</param>
+    internal procedure CreateSwitchedCurrencyMapping(MappingName: Code[20]; var IntegrationTableMapping: Record "Integration Table Mapping")
+    var
+        CDSSetupDefaults: Codeunit "CDS Setup Defaults";
+    begin
+        TestLibrary.RemoveMapping(MappingName);
+        CDSSetupDefaults.ResetCurrencyTransactionCurrencyMapping(MappingName, false);
+        Switch(MappingName, IntegrationTableMapping);
+    end;
+
+    /// <summary>
+    /// Creates Microsoft's default VENDOR mapping and switches it to the redesigned synchronization.
+    /// </summary>
+    internal procedure CreateSwitchedVendorMapping()
+    var
+        IntegrationTableMapping: Record "Integration Table Mapping";
+        CDSSetupDefaults: Codeunit "CDS Setup Defaults";
+    begin
+        TestLibrary.RemoveMapping(VendorMappingTok);
+        CDSSetupDefaults.ResetVendorAccountMapping(VendorMappingTok, false, false);
+        Switch(VendorMappingTok, IntegrationTableMapping);
+    end;
+
+    /// <summary>
+    /// Creates Microsoft's default SALESPEOPLE mapping and switches it to the redesigned synchronization.
+    /// </summary>
+    internal procedure CreateSwitchedSalespeopleMapping()
+    var
+        IntegrationTableMapping: Record "Integration Table Mapping";
+        CDSSetupDefaults: Codeunit "CDS Setup Defaults";
+    begin
+        TestLibrary.RemoveMapping(SalespeopleMappingTok);
+        CDSSetupDefaults.ResetSalesPeopleSystemUserMapping(SalespeopleMappingTok, false, false);
+        Switch(SalespeopleMappingTok, IntegrationTableMapping);
+    end;
+
+    /// <summary>
+    /// Returns the name of Microsoft's default contact mapping.
+    /// </summary>
+    /// <returns>The mapping name.</returns>
+    internal procedure ContactMappingName(): Code[20]
+    begin
+        exit(ContactMappingTok);
+    end;
+
+    /// <summary>
+    /// Creates the Dataverse company of this Business Central company, with its default owning team, and clears
+    /// Microsoft's cache of it.
+    /// </summary>
+    /// <returns>The company ID in Dataverse.</returns>
+    internal procedure CreateDataverseCompany(): Guid
+    var
+        CDSCompany: Record "CDS Company";
+        CRMTeam: Record "CRM Team";
+        CDSIntegrationMgt: Codeunit "CDS Integration Mgt.";
+    begin
+        CDSCompany.SetRange(ExternalId, CompanyExternalId());
+        CDSCompany.DeleteAll(false);
+        CRMTeam.Init();
+        CRMTeam.TeamId := CreateGuid();
+        CRMTeam.BusinessUnitId := CreateGuid();
+        CRMTeam.Name := BeforeTheChangeTok;
+        CRMTeam.Insert(false);
+        CDSCompany.Init();
+        CDSCompany.CompanyId := CreateGuid();
+        CDSCompany.ExternalId := CompanyExternalId();
+        CDSCompany.DefaultOwningTeam := CRMTeam.TeamId;
+        CDSCompany.Name := BeforeTheChangeTok;
+        CDSCompany.Insert(false);
+        CDSIntegrationMgt.ResetCache();
+        exit(CDSCompany.CompanyId);
+    end;
+
+    /// <summary>
+    /// Creates the company contact of a customer, linked to it by the customer business relation.
+    /// </summary>
+    /// <param name="ContactNo">The number of the company contact.</param>
+    /// <param name="Customer">The customer.</param>
+    /// <param name="CompanyContact">Receives the company contact.</param>
+    internal procedure CreateCompanyContactOfCustomer(ContactNo: Code[20]; Customer: Record Customer; var CompanyContact: Record Contact)
+    var
+        ContactBusinessRelation: Record "Contact Business Relation";
+        MarketingSetup: Record "Marketing Setup";
+    begin
+        CreateContact(ContactNo, CompanyContact.Type::Company, '', CompanyContact);
+        MarketingSetup.Get();
+        ContactBusinessRelation.Init();
+        ContactBusinessRelation."Contact No." := CompanyContact."No.";
+        ContactBusinessRelation."Business Relation Code" := MarketingSetup."Bus. Rel. Code for Customers";
+        ContactBusinessRelation."Link to Table" := ContactBusinessRelation."Link to Table"::Customer;
+        ContactBusinessRelation."No." := Customer."No.";
+        ContactBusinessRelation.Insert(false);
+    end;
+
+    /// <summary>
+    /// Creates a contact, replacing one with the same number.
+    /// </summary>
+    /// <param name="ContactNo">The contact number.</param>
+    /// <param name="ContactType">Company or person.</param>
+    /// <param name="CompanyNo">The company of a person, or blank.</param>
+    /// <param name="Contact">Receives the contact.</param>
+    internal procedure CreateContact(ContactNo: Code[20]; ContactType: Enum "Contact Type"; CompanyNo: Code[20]; var Contact: Record Contact)
+    begin
+        if Contact.Get(ContactNo) then
+            Contact.Delete(false);
+        Contact.Init();
+        Contact."No." := ContactNo;
+        Contact.Type := ContactType;
+        Contact."Company No." := CompanyNo;
+        Contact.Name := BeforeTheChangeTok;
+        Contact.Insert(false);
     end;
 
     /// <summary>
@@ -159,13 +281,14 @@ codeunit 84027 "DVI Dataverse Test Data"
     end;
 
     /// <summary>
-    /// Creates a Dataverse account.
+    /// Creates a Dataverse account of the customer type, as the CUSTOMER mapping leaves it.
     /// </summary>
     /// <param name="CRMAccount">Receives the account.</param>
     internal procedure CreateAccount(var CRMAccount: Record "CRM Account")
     begin
         CRMAccount.Init();
         CRMAccount.Name := BeforeTheChangeTok;
+        CRMAccount.CustomerTypeCode := CRMAccount.CustomerTypeCode::Customer;
         CRMAccount.Insert(false);
     end;
 
@@ -248,5 +371,22 @@ codeunit 84027 "DVI Dataverse Test Data"
         CRMIntegrationRecord."Last Synch. CRM Modified On" := IntegrationModifiedOn;
         CRMIntegrationRecord."DVI Mapping Name" := MappingName;
         CRMIntegrationRecord.Modify(false);
+    end;
+
+    local procedure Switch(MappingName: Code[20]; var IntegrationTableMapping: Record "Integration Table Mapping")
+    var
+        DefaultAssignment: Codeunit "DVI Default Assignment";
+    begin
+        IntegrationTableMapping.Get(MappingName);
+        DefaultAssignment.SwitchToRedesigned(IntegrationTableMapping);
+        IntegrationTableMapping.Get(MappingName);
+    end;
+
+    local procedure CompanyExternalId(): Text[36]
+    var
+        Company: Record Company;
+    begin
+        Company.Get(CompanyName());
+        exit(CopyStr(Format(Company.SystemId).ToLower().Replace('{', '').Replace('}', ''), 1, 36));
     end;
 }

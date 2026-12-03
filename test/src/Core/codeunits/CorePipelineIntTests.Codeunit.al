@@ -15,6 +15,7 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
     var
         Assert: Codeunit "Library Assert";
         TestLibrary: Codeunit "DVI Test Library";
+        TestData: Codeunit "DVI Dataverse Test Data";
         CurrencyMappingTok: Label 'CURRENCY', Locked = true;
         SecondMappingTok: Label 'DVICUR2', Locked = true;
         ChangedInBusinessCentralTok: Label 'Changed in Business Central', Locked = true;
@@ -29,7 +30,7 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
     begin
         // [GIVEN] The CURRENCY mapping switched to the redesigned synchronization, and a coupled currency changed in Business Central
         Initialize();
-        CreateSwitchedCurrencyMapping(CurrencyMappingTok, IntegrationTableMapping);
+        TestData.CreateSwitchedCurrencyMapping(CurrencyMappingTok, IntegrationTableMapping);
         CreateCoupledCurrency('DVC', CurrencyMappingTok, Currency, CRMTransactioncurrency);
         ChangeDescription(Currency, ChangedInBusinessCentralTok);
 
@@ -54,7 +55,7 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
     begin
         // [GIVEN] A switched mapping and a coupled currency changed in Business Central
         Initialize();
-        CreateSwitchedCurrencyMapping(CurrencyMappingTok, IntegrationTableMapping);
+        TestData.CreateSwitchedCurrencyMapping(CurrencyMappingTok, IntegrationTableMapping);
         CreateCoupledCurrency('DVN', CurrencyMappingTok, Currency, CRMTransactioncurrency);
         ChangeDescription(Currency, ChangedInBusinessCentralTok);
 
@@ -80,7 +81,7 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
     begin
         // [GIVEN] A bidirectional switched mapping that gets data updates from Dataverse on conflict, and the same field changed on both sides
         Initialize();
-        CreateSwitchedCurrencyMapping(CurrencyMappingTok, IntegrationTableMapping);
+        TestData.CreateSwitchedCurrencyMapping(CurrencyMappingTok, IntegrationTableMapping);
         MakeDescriptionBidirectional(IntegrationTableMapping);
         IntegrationTableMapping."Update-Conflict Resolution" := IntegrationTableMapping."Update-Conflict Resolution"::"Get Update from Integration";
         IntegrationTableMapping.Modify(false);
@@ -110,7 +111,7 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
     begin
         // [GIVEN] A switched mapping for one currency that restores records on deletion conflicts, and the coupled currency deleted in Dataverse
         Initialize();
-        CreateSwitchedCurrencyMapping(CurrencyMappingTok, IntegrationTableMapping);
+        TestData.CreateSwitchedCurrencyMapping(CurrencyMappingTok, IntegrationTableMapping);
         IntegrationTableMapping."Deletion-Conflict Resolution" := IntegrationTableMapping."Deletion-Conflict Resolution"::"Restore Records";
         IntegrationTableMapping.Modify(false);
         CreateCoupledCurrency('DVR', CurrencyMappingTok, Currency, CRMTransactioncurrency);
@@ -143,7 +144,7 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
     begin
         // [GIVEN] A switched mapping that matches on the ISO code, and one uncoupled Dataverse currency with the same code
         Initialize();
-        CreateSwitchedCurrencyMapping(CurrencyMappingTok, IntegrationTableMapping);
+        TestData.CreateSwitchedCurrencyMapping(CurrencyMappingTok, IntegrationTableMapping);
         IntegrationFieldMapping.SetRange("Integration Table Mapping Name", CurrencyMappingTok);
         IntegrationFieldMapping.SetRange("Field No.", Currency.FieldNo(Code));
         IntegrationFieldMapping.FindFirst();
@@ -178,8 +179,8 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
     begin
         // [GIVEN] The Currency table coupled through two switched mappings
         Initialize();
-        CreateSwitchedCurrencyMapping(CurrencyMappingTok, IntegrationTableMapping);
-        CreateSwitchedCurrencyMapping(SecondMappingTok, SecondIntegrationTableMapping);
+        TestData.CreateSwitchedCurrencyMapping(CurrencyMappingTok, IntegrationTableMapping);
+        TestData.CreateSwitchedCurrencyMapping(SecondMappingTok, SecondIntegrationTableMapping);
         CreateCoupledCurrency('DVA', CurrencyMappingTok, FirstCurrency, FirstCRMTransactioncurrency);
         CreateCoupledCurrency('DVB', SecondMappingTok, SecondCurrency, SecondCRMTransactioncurrency);
 
@@ -200,7 +201,7 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
     begin
         // [GIVEN] A switched mapping and a coupled currency changed in Business Central, with the feature turned off
         Initialize();
-        CreateSwitchedCurrencyMapping(CurrencyMappingTok, IntegrationTableMapping);
+        TestData.CreateSwitchedCurrencyMapping(CurrencyMappingTok, IntegrationTableMapping);
         CreateCoupledCurrency('DVO', '', Currency, CRMTransactioncurrency);
         ChangeDescription(Currency, ChangedInBusinessCentralTok);
         TestLibrary.SetFeatureEnabled(false);
@@ -222,18 +223,6 @@ codeunit 84024 "DVI Core Pipeline Int. Tests"
     local procedure Initialize()
     begin
         TestLibrary.SimulateDataverse();
-    end;
-
-    local procedure CreateSwitchedCurrencyMapping(MappingName: Code[20]; var IntegrationTableMapping: Record "Integration Table Mapping")
-    var
-        CDSSetupDefaults: Codeunit "CDS Setup Defaults";
-        DefaultAssignment: Codeunit "DVI Default Assignment";
-    begin
-        TestLibrary.RemoveMapping(MappingName);
-        CDSSetupDefaults.ResetCurrencyTransactionCurrencyMapping(MappingName, false);
-        IntegrationTableMapping.Get(MappingName);
-        DefaultAssignment.SwitchToRedesigned(IntegrationTableMapping);
-        IntegrationTableMapping.Find();
     end;
 
     local procedure MakeDescriptionBidirectional(var IntegrationTableMapping: Record "Integration Table Mapping")
