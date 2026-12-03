@@ -36,8 +36,7 @@ which a test cannot simulate.
 - **Given** a switched mapping with *Deletion-Conflict Resolution* = Restore records, and a coupled Dataverse record
   deleted
 - **When** the Business Central record changes and the mapping runs
-- **Then** the record is created again in Dataverse and coupled (the job log shows one inserted record and the
-  coupling points to the new Dataverse record)
+- **Then** the record is created again in Dataverse and coupled
 
 **Automation:** `DVI Core Pipeline Int. Tests.DeletionConflictFollowsTheMappingSetting`
 
@@ -71,4 +70,4 @@ Microsoft's .NET helper on a live connection.
 
 **Automation:** `DVI Core Pipeline Int. Tests.DisabledFeatureLeavesTheRunToMicrosoft`
 
-**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 90 of 90 tests in the test app).
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 94 of 94 tests in the test app).
