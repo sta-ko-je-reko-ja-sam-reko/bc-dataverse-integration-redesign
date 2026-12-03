@@ -60,4 +60,25 @@ codeunit 84025 "DVI Dataverse Simulation"
     begin
         CRMTransactioncurrency.ModifiedOn := CurrentDateTime();
     end;
+
+    /// <summary>
+    /// Gives a new Dataverse account the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMAccount">The account being inserted.</param>
+    internal procedure StampNewAccount(var CRMAccount: Record "CRM Account")
+    begin
+        if IsNullGuid(CRMAccount.AccountId) then
+            CRMAccount.AccountId := CreateGuid();
+        CRMAccount.CreatedOn := CurrentDateTime();
+        CRMAccount.ModifiedOn := CRMAccount.CreatedOn;
+    end;
+
+    /// <summary>
+    /// Gives a changed Dataverse account the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMAccount">The account being modified.</param>
+    internal procedure StampChangedAccount(var CRMAccount: Record "CRM Account")
+    begin
+        CRMAccount.ModifiedOn := CurrentDateTime();
+    end;
 }

@@ -36,7 +36,6 @@ pageextension 80401 "DVI Item List" extends "Item List"
             group(DVIDataverse)
             {
                 Caption = 'Dataverse';
-                Visible = DVIShowGroup;
 
                 action(DVIOpenIntegrationRecord)
                 {
@@ -180,7 +179,6 @@ pageextension 80401 "DVI Item List" extends "Item List"
     var
         DVIRecordActions: Codeunit "DVI Record Actions";
         DVIActive: Boolean;
-        DVIShowGroup: Boolean;
         DVIShowOpen: Boolean;
         DVIShowSynchronize: Boolean;
         DVIShowSetUpCoupling: Boolean;
@@ -194,7 +192,6 @@ pageextension 80401 "DVI Item List" extends "Item List"
     begin
         DVIRecordActions.Refresh(Rec.RecordId());
         DVIActive := DVIRecordActions.IsActive();
-        DVIShowGroup := DVIRecordActions.ShowGroup();
         DVIShowOpen := DVIRecordActions.CanOpen();
         DVIShowSynchronize := DVIRecordActions.CanSynchronize();
         DVIShowSetUpCoupling := DVIRecordActions.CanSetUpCoupling();

@@ -24,7 +24,6 @@ pageextension 80412 "DVI Posted Sales Invoices" extends "Posted Sales Invoices"
             group(DVIDataverse)
             {
                 Caption = 'Dataverse';
-                Visible = DVIShowGroup;
 
                 action(DVIOpenIntegrationRecord)
                 {
@@ -168,7 +167,6 @@ pageextension 80412 "DVI Posted Sales Invoices" extends "Posted Sales Invoices"
     var
         DVIRecordActions: Codeunit "DVI Record Actions";
         DVIActive: Boolean;
-        DVIShowGroup: Boolean;
         DVIShowOpen: Boolean;
         DVIShowSynchronize: Boolean;
         DVIShowSetUpCoupling: Boolean;
@@ -182,7 +180,6 @@ pageextension 80412 "DVI Posted Sales Invoices" extends "Posted Sales Invoices"
     begin
         DVIRecordActions.Refresh(Rec.RecordId());
         DVIActive := DVIRecordActions.IsActive();
-        DVIShowGroup := DVIRecordActions.ShowGroup();
         DVIShowOpen := DVIRecordActions.CanOpen();
         DVIShowSynchronize := DVIRecordActions.CanSynchronize();
         DVIShowSetUpCoupling := DVIRecordActions.CanSetUpCoupling();

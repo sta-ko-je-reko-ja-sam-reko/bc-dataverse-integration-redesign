@@ -33,7 +33,6 @@ pageextension 80406 "DVI Sales Price List" extends "Sales Price List"
             group(DVIDataverse)
             {
                 Caption = 'Dataverse';
-                Visible = DVIShowGroup;
 
                 action(DVIOpenIntegrationRecord)
                 {
@@ -148,7 +147,6 @@ pageextension 80406 "DVI Sales Price List" extends "Sales Price List"
     var
         DVIRecordActions: Codeunit "DVI Record Actions";
         DVIActive: Boolean;
-        DVIShowGroup: Boolean;
         DVIShowOpen: Boolean;
         DVIShowSynchronize: Boolean;
         DVIShowSetUpCoupling: Boolean;
@@ -160,7 +158,6 @@ pageextension 80406 "DVI Sales Price List" extends "Sales Price List"
     begin
         DVIRecordActions.Refresh(Rec.RecordId());
         DVIActive := DVIRecordActions.IsActive();
-        DVIShowGroup := DVIRecordActions.ShowGroup();
         DVIShowOpen := DVIRecordActions.CanOpen();
         DVIShowSynchronize := DVIRecordActions.CanSynchronize();
         DVIShowSetUpCoupling := DVIRecordActions.CanSetUpCoupling();

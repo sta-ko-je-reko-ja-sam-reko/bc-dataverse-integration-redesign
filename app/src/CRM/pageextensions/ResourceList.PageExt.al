@@ -37,7 +37,6 @@ pageextension 80403 "DVI Resource List" extends "Resource List"
             group(DVIDataverse)
             {
                 Caption = 'Dataverse';
-                Visible = DVIShowGroup;
 
                 action(DVIOpenIntegrationRecord)
                 {
@@ -181,7 +180,6 @@ pageextension 80403 "DVI Resource List" extends "Resource List"
     var
         DVIRecordActions: Codeunit "DVI Record Actions";
         DVIActive: Boolean;
-        DVIShowGroup: Boolean;
         DVIShowOpen: Boolean;
         DVIShowSynchronize: Boolean;
         DVIShowSetUpCoupling: Boolean;
@@ -195,7 +193,6 @@ pageextension 80403 "DVI Resource List" extends "Resource List"
     begin
         DVIRecordActions.Refresh(Rec.RecordId(), Database::"CRM Product");
         DVIActive := DVIRecordActions.IsActive();
-        DVIShowGroup := DVIRecordActions.ShowGroup();
         DVIShowOpen := DVIRecordActions.CanOpen();
         DVIShowSynchronize := DVIRecordActions.CanSynchronize();
         DVIShowSetUpCoupling := DVIRecordActions.CanSetUpCoupling();

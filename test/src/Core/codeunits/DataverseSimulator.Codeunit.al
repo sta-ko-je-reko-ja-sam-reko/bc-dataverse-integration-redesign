@@ -59,4 +59,20 @@ codeunit 84023 "DVI Dataverse Simulator"
     begin
         DataverseSimulation.StampChangedCurrency(Rec);
     end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Account", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewAccount(var Rec: Record "CRM Account"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewAccount(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Account", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedAccount(var Rec: Record "CRM Account"; var xRec: Record "CRM Account"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedAccount(Rec);
+    end;
 }
