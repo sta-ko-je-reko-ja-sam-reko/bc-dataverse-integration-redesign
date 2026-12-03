@@ -361,7 +361,15 @@ codeunit 84027 "DVI Dataverse Test Data"
         CDSConnectionSetup.Modify(false);
     end;
 
-    local procedure Couple(LocalRecordId: RecordId; IntegrationId: Guid; IntegrationModifiedOn: DateTime; MappingName: Code[20])
+    /// <summary>
+    /// Couples a Business Central record to a Dataverse record as a synchronization leaves them, with Business Central
+    /// last synchronized yesterday and Dataverse at the given time.
+    /// </summary>
+    /// <param name="LocalRecordId">The Business Central record.</param>
+    /// <param name="IntegrationId">The Dataverse record.</param>
+    /// <param name="IntegrationModifiedOn">The modified-on time of the Dataverse record.</param>
+    /// <param name="MappingName">The mapping stamped on the coupling, or blank.</param>
+    internal procedure Couple(LocalRecordId: RecordId; IntegrationId: Guid; IntegrationModifiedOn: DateTime; MappingName: Code[20])
     var
         CRMIntegrationRecord: Record "CRM Integration Record";
     begin

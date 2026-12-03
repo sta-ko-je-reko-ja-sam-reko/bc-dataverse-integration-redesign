@@ -11,6 +11,8 @@ codeunit 84025 "DVI Dataverse Simulation"
     var
         TestConnectionTok: Label 'TEST', Locked = true;
         SimulatedSessionTok: Label 'DVI SIMULATED SESSION', Locked = true;
+        CreatedOnTok: Label 'CreatedOn', Locked = true;
+        ModifiedOnTok: Label 'ModifiedOn', Locked = true;
 
     /// <summary>
     /// Keeps the test table connection as the default instead of opening a connection to Dataverse. The name handed
@@ -49,11 +51,12 @@ codeunit 84025 "DVI Dataverse Simulation"
     /// </summary>
     /// <param name="CRMTransactioncurrency">The currency being inserted.</param>
     internal procedure StampNewCurrency(var CRMTransactioncurrency: Record "CRM Transactioncurrency")
+    var
+        RecordRef: RecordRef;
     begin
-        if IsNullGuid(CRMTransactioncurrency.TransactionCurrencyId) then
-            CRMTransactioncurrency.TransactionCurrencyId := CreateGuid();
-        CRMTransactioncurrency.CreatedOn := CurrentDateTime();
-        CRMTransactioncurrency.ModifiedOn := CRMTransactioncurrency.CreatedOn;
+        RecordRef.GetTable(CRMTransactioncurrency);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(CRMTransactioncurrency);
     end;
 
     /// <summary>
@@ -61,8 +64,12 @@ codeunit 84025 "DVI Dataverse Simulation"
     /// </summary>
     /// <param name="CRMTransactioncurrency">The currency being modified.</param>
     internal procedure StampChangedCurrency(var CRMTransactioncurrency: Record "CRM Transactioncurrency")
+    var
+        RecordRef: RecordRef;
     begin
-        CRMTransactioncurrency.ModifiedOn := CurrentDateTime();
+        RecordRef.GetTable(CRMTransactioncurrency);
+        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        RecordRef.SetTable(CRMTransactioncurrency);
     end;
 
     /// <summary>
@@ -70,11 +77,12 @@ codeunit 84025 "DVI Dataverse Simulation"
     /// </summary>
     /// <param name="CRMAccount">The account being inserted.</param>
     internal procedure StampNewAccount(var CRMAccount: Record "CRM Account")
+    var
+        RecordRef: RecordRef;
     begin
-        if IsNullGuid(CRMAccount.AccountId) then
-            CRMAccount.AccountId := CreateGuid();
-        CRMAccount.CreatedOn := CurrentDateTime();
-        CRMAccount.ModifiedOn := CRMAccount.CreatedOn;
+        RecordRef.GetTable(CRMAccount);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(CRMAccount);
     end;
 
     /// <summary>
@@ -82,8 +90,12 @@ codeunit 84025 "DVI Dataverse Simulation"
     /// </summary>
     /// <param name="CRMAccount">The account being modified.</param>
     internal procedure StampChangedAccount(var CRMAccount: Record "CRM Account")
+    var
+        RecordRef: RecordRef;
     begin
-        CRMAccount.ModifiedOn := CurrentDateTime();
+        RecordRef.GetTable(CRMAccount);
+        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        RecordRef.SetTable(CRMAccount);
     end;
 
     /// <summary>
@@ -91,11 +103,12 @@ codeunit 84025 "DVI Dataverse Simulation"
     /// </summary>
     /// <param name="CRMContact">The contact being inserted.</param>
     internal procedure StampNewContact(var CRMContact: Record "CRM Contact")
+    var
+        RecordRef: RecordRef;
     begin
-        if IsNullGuid(CRMContact.ContactId) then
-            CRMContact.ContactId := CreateGuid();
-        CRMContact.CreatedOn := CurrentDateTime();
-        CRMContact.ModifiedOn := CRMContact.CreatedOn;
+        RecordRef.GetTable(CRMContact);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(CRMContact);
     end;
 
     /// <summary>
@@ -103,7 +116,238 @@ codeunit 84025 "DVI Dataverse Simulation"
     /// </summary>
     /// <param name="CRMContact">The contact being modified.</param>
     internal procedure StampChangedContact(var CRMContact: Record "CRM Contact")
+    var
+        RecordRef: RecordRef;
     begin
-        CRMContact.ModifiedOn := CurrentDateTime();
+        RecordRef.GetTable(CRMContact);
+        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        RecordRef.SetTable(CRMContact);
+    end;
+
+    /// <summary>
+    /// Gives a new Dataverse product the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMProduct">The product being inserted.</param>
+    internal procedure StampNewProduct(var CRMProduct: Record "CRM Product")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMProduct);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(CRMProduct);
+    end;
+
+    /// <summary>
+    /// Gives a changed Dataverse product the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMProduct">The product being modified.</param>
+    internal procedure StampChangedProduct(var CRMProduct: Record "CRM Product")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMProduct);
+        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        RecordRef.SetTable(CRMProduct);
+    end;
+
+    /// <summary>
+    /// Gives a new Dataverse unit group the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMUomschedule">The unit group being inserted.</param>
+    internal procedure StampNewUnitGroup(var CRMUomschedule: Record "CRM Uomschedule")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMUomschedule);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(CRMUomschedule);
+    end;
+
+    /// <summary>
+    /// Gives a changed Dataverse unit group the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMUomschedule">The unit group being modified.</param>
+    internal procedure StampChangedUnitGroup(var CRMUomschedule: Record "CRM Uomschedule")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMUomschedule);
+        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        RecordRef.SetTable(CRMUomschedule);
+    end;
+
+    /// <summary>
+    /// Gives a new Dataverse unit the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMUom">The unit being inserted.</param>
+    internal procedure StampNewUnit(var CRMUom: Record "CRM Uom")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMUom);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(CRMUom);
+    end;
+
+    /// <summary>
+    /// Gives a changed Dataverse unit the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMUom">The unit being modified.</param>
+    internal procedure StampChangedUnit(var CRMUom: Record "CRM Uom")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMUom);
+        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        RecordRef.SetTable(CRMUom);
+    end;
+
+    /// <summary>
+    /// Gives a new Dataverse price list the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMPricelevel">The price list being inserted.</param>
+    internal procedure StampNewPriceList(var CRMPricelevel: Record "CRM Pricelevel")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMPricelevel);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(CRMPricelevel);
+    end;
+
+    /// <summary>
+    /// Gives a changed Dataverse price list the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMPricelevel">The price list being modified.</param>
+    internal procedure StampChangedPriceList(var CRMPricelevel: Record "CRM Pricelevel")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMPricelevel);
+        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        RecordRef.SetTable(CRMPricelevel);
+    end;
+
+    /// <summary>
+    /// Gives a new Dataverse price list item the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMProductpricelevel">The price list item being inserted.</param>
+    internal procedure StampNewPriceListItem(var CRMProductpricelevel: Record "CRM Productpricelevel")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMProductpricelevel);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(CRMProductpricelevel);
+    end;
+
+    /// <summary>
+    /// Gives a changed Dataverse price list item the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMProductpricelevel">The price list item being modified.</param>
+    internal procedure StampChangedPriceListItem(var CRMProductpricelevel: Record "CRM Productpricelevel")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMProductpricelevel);
+        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        RecordRef.SetTable(CRMProductpricelevel);
+    end;
+
+    /// <summary>
+    /// Gives a new Dataverse opportunity the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMOpportunity">The opportunity being inserted.</param>
+    internal procedure StampNewOpportunity(var CRMOpportunity: Record "CRM Opportunity")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMOpportunity);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(CRMOpportunity);
+    end;
+
+    /// <summary>
+    /// Gives a changed Dataverse opportunity the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMOpportunity">The opportunity being modified.</param>
+    internal procedure StampChangedOpportunity(var CRMOpportunity: Record "CRM Opportunity")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMOpportunity);
+        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        RecordRef.SetTable(CRMOpportunity);
+    end;
+
+    /// <summary>
+    /// Gives a new Dataverse invoice the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMInvoice">The invoice being inserted.</param>
+    internal procedure StampNewInvoice(var CRMInvoice: Record "CRM Invoice")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMInvoice);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(CRMInvoice);
+    end;
+
+    /// <summary>
+    /// Gives a changed Dataverse invoice the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMInvoice">The invoice being modified.</param>
+    internal procedure StampChangedInvoice(var CRMInvoice: Record "CRM Invoice")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMInvoice);
+        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        RecordRef.SetTable(CRMInvoice);
+    end;
+
+    local procedure StampNewRecord(var RecordRef: RecordRef)
+    var
+        KeyFieldRef: FieldRef;
+        Now: DateTime;
+    begin
+        KeyFieldRef := RecordRef.KeyIndex(1).FieldIndex(1);
+        if KeyFieldRef.Type() = FieldType::GUID then
+            if IsNullGuid(KeyFieldRef.Value()) then
+                KeyFieldRef.Value(CreateGuid());
+        Now := CurrentDateTime();
+        SetDateTime(RecordRef, CreatedOnTok, Now);
+        SetDateTime(RecordRef, ModifiedOnTok, Now);
+    end;
+
+    local procedure SetDateTime(var RecordRef: RecordRef; FieldName: Text; Value: DateTime)
+    var
+        FieldIndex: Integer;
+    begin
+        for FieldIndex := 1 to RecordRef.FieldCount() do
+            if RecordRef.FieldIndex(FieldIndex).Name() = FieldName then begin
+                RecordRef.FieldIndex(FieldIndex).Value(Value);
+                exit;
+            end;
+    end;
+
+    /// <summary>
+    /// Creates the base unit of a new unit group, as Dataverse does when a unit group is created. Microsoft's caches
+    /// insert unit groups into temporary records, which are left alone.
+    /// </summary>
+    /// <param name="CRMUomschedule">The new unit group.</param>
+    internal procedure CreateBaseUnit(var CRMUomschedule: Record "CRM Uomschedule")
+    var
+        CRMUom: Record "CRM Uom";
+    begin
+        if CRMUomschedule.IsTemporary() then
+            exit;
+        CRMUom.Init();
+        CRMUom.UoMId := CreateGuid();
+        CRMUom.Name := CRMUomschedule.BaseUoMName;
+        CRMUom.UoMScheduleId := CRMUomschedule.UoMScheduleId;
+        CRMUom.Quantity := 1;
+        CRMUom.IsScheduleBaseUoM := true;
+        CRMUom.Insert(false);
     end;
 }
