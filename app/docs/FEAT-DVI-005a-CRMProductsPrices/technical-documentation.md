@@ -27,6 +27,8 @@ pairs moves into one handler per pair, selected on the mapping:
 Microsoft re-enters its engine from inside a record (prices after a price list, units after a product). Here those
 records are queued on `DVI Sync Context` as **follow-ups** and run after the current record. A **prerequisite** is a
 follow-up that survives the failure of the record that queued it: the unit group of a unit, the product of a price.
+A record whose mapping synchronizes only coupled records is not queued, because that mapping would skip it: the
+record that needs it fails with an error asking to couple it first, as Microsoft's code does.
 
 ### Account statistics
 

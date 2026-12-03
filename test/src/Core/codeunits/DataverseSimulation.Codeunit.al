@@ -5,6 +5,8 @@ using Microsoft.Integration.D365Sales;
 /// <summary>
 /// What Dataverse would do, for tests: connections open on the platform's test table connection, and Dataverse
 /// records get the IDs and modified-on times that Dataverse would give them.
+/// Temporary copies of Dataverse records (the engine's source buffer, Microsoft's caches) are not Dataverse records
+/// and are left alone: stamping them would make every unchanged record look modified.
 /// </summary>
 codeunit 84025 "DVI Dataverse Simulation"
 {
@@ -13,6 +15,7 @@ codeunit 84025 "DVI Dataverse Simulation"
         SimulatedSessionTok: Label 'DVI SIMULATED SESSION', Locked = true;
         CreatedOnTok: Label 'CreatedOn', Locked = true;
         ModifiedOnTok: Label 'ModifiedOn', Locked = true;
+        OrderNumberPrefixTok: Label 'ORD-', Locked = true;
 
     /// <summary>
     /// Keeps the test table connection as the default instead of opening a connection to Dataverse. The name handed
@@ -68,7 +71,7 @@ codeunit 84025 "DVI Dataverse Simulation"
         RecordRef: RecordRef;
     begin
         RecordRef.GetTable(CRMTransactioncurrency);
-        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
         RecordRef.SetTable(CRMTransactioncurrency);
     end;
 
@@ -94,7 +97,7 @@ codeunit 84025 "DVI Dataverse Simulation"
         RecordRef: RecordRef;
     begin
         RecordRef.GetTable(CRMAccount);
-        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
         RecordRef.SetTable(CRMAccount);
     end;
 
@@ -120,7 +123,7 @@ codeunit 84025 "DVI Dataverse Simulation"
         RecordRef: RecordRef;
     begin
         RecordRef.GetTable(CRMContact);
-        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
         RecordRef.SetTable(CRMContact);
     end;
 
@@ -146,7 +149,7 @@ codeunit 84025 "DVI Dataverse Simulation"
         RecordRef: RecordRef;
     begin
         RecordRef.GetTable(CRMProduct);
-        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
         RecordRef.SetTable(CRMProduct);
     end;
 
@@ -172,7 +175,7 @@ codeunit 84025 "DVI Dataverse Simulation"
         RecordRef: RecordRef;
     begin
         RecordRef.GetTable(CRMUomschedule);
-        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
         RecordRef.SetTable(CRMUomschedule);
     end;
 
@@ -198,7 +201,7 @@ codeunit 84025 "DVI Dataverse Simulation"
         RecordRef: RecordRef;
     begin
         RecordRef.GetTable(CRMUom);
-        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
         RecordRef.SetTable(CRMUom);
     end;
 
@@ -224,7 +227,7 @@ codeunit 84025 "DVI Dataverse Simulation"
         RecordRef: RecordRef;
     begin
         RecordRef.GetTable(CRMPricelevel);
-        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
         RecordRef.SetTable(CRMPricelevel);
     end;
 
@@ -250,7 +253,7 @@ codeunit 84025 "DVI Dataverse Simulation"
         RecordRef: RecordRef;
     begin
         RecordRef.GetTable(CRMProductpricelevel);
-        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
         RecordRef.SetTable(CRMProductpricelevel);
     end;
 
@@ -276,7 +279,7 @@ codeunit 84025 "DVI Dataverse Simulation"
         RecordRef: RecordRef;
     begin
         RecordRef.GetTable(CRMOpportunity);
-        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
         RecordRef.SetTable(CRMOpportunity);
     end;
 
@@ -302,7 +305,7 @@ codeunit 84025 "DVI Dataverse Simulation"
         RecordRef: RecordRef;
     begin
         RecordRef.GetTable(CRMInvoice);
-        SetDateTime(RecordRef, ModifiedOnTok, CurrentDateTime());
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
         RecordRef.SetTable(CRMInvoice);
     end;
 
@@ -311,6 +314,8 @@ codeunit 84025 "DVI Dataverse Simulation"
         KeyFieldRef: FieldRef;
         Now: DateTime;
     begin
+        if RecordRef.IsTemporary() then
+            exit;
         KeyFieldRef := RecordRef.KeyIndex(1).FieldIndex(1);
         if KeyFieldRef.Type() = FieldType::GUID then
             if IsNullGuid(KeyFieldRef.Value()) then
@@ -320,10 +325,32 @@ codeunit 84025 "DVI Dataverse Simulation"
         SetDateTime(RecordRef, ModifiedOnTok, Now);
     end;
 
+    /// <summary>
+    /// Returns the modified-on time for a change: now, but at least one second after the record's previous one. Dataverse
+    /// keeps modified-on times to the second, and Microsoft's comparison treats times less than 10 ms apart as equal, so
+    /// a change made right after a synchronization must not look like no change.
+    /// </summary>
+    local procedure NextModifiedOn(var RecordRef: RecordRef) NextValue: DateTime
+    var
+        FieldIndex: Integer;
+        PreviousValue: DateTime;
+    begin
+        NextValue := CurrentDateTime();
+        for FieldIndex := 1 to RecordRef.FieldCount() do
+            if RecordRef.FieldIndex(FieldIndex).Name() = ModifiedOnTok then begin
+                PreviousValue := RecordRef.FieldIndex(FieldIndex).Value();
+                if (PreviousValue <> 0DT) and (NextValue < PreviousValue + 1000) then
+                    NextValue := PreviousValue + 1000;
+                exit;
+            end;
+    end;
+
     local procedure SetDateTime(var RecordRef: RecordRef; FieldName: Text; Value: DateTime)
     var
         FieldIndex: Integer;
     begin
+        if RecordRef.IsTemporary() then
+            exit;
         for FieldIndex := 1 to RecordRef.FieldCount() do
             if RecordRef.FieldIndex(FieldIndex).Name() = FieldName then begin
                 RecordRef.FieldIndex(FieldIndex).Value(Value);
@@ -349,5 +376,137 @@ codeunit 84025 "DVI Dataverse Simulation"
         CRMUom.Quantity := 1;
         CRMUom.IsScheduleBaseUoM := true;
         CRMUom.Insert(false);
+    end;
+
+    /// <summary>
+    /// Gives a new Dataverse sales order the ID and timestamps Dataverse would give it. Dataverse also numbers a new order.
+    /// </summary>
+    /// <param name="CRMSalesorder">The sales order being inserted.</param>
+    internal procedure StampNewSalesOrder(var CRMSalesorder: Record "CRM Salesorder")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMSalesorder);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(CRMSalesorder);
+        if CRMSalesorder.OrderNumber = '' then
+            CRMSalesorder.OrderNumber := CopyStr(OrderNumberPrefixTok + DelChr(Format(CreateGuid()), '=', '{}-'), 1, 20);
+    end;
+
+    /// <summary>
+    /// Gives a changed Dataverse sales order the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMSalesorder">The sales order being modified.</param>
+    internal procedure StampChangedSalesOrder(var CRMSalesorder: Record "CRM Salesorder")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMSalesorder);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(CRMSalesorder);
+    end;
+
+    /// <summary>
+    /// Gives a new Dataverse sales order line the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMSalesorderdetail">The sales order line being inserted.</param>
+    internal procedure StampNewSalesOrderLine(var CRMSalesorderdetail: Record "CRM Salesorderdetail")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMSalesorderdetail);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(CRMSalesorderdetail);
+    end;
+
+    /// <summary>
+    /// Gives a changed Dataverse sales order line the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMSalesorderdetail">The sales order line being modified.</param>
+    internal procedure StampChangedSalesOrderLine(var CRMSalesorderdetail: Record "CRM Salesorderdetail")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMSalesorderdetail);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(CRMSalesorderdetail);
+    end;
+
+    /// <summary>
+    /// Gives a new Dataverse invoice line the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMInvoicedetail">The invoice line being inserted.</param>
+    internal procedure StampNewInvoiceLine(var CRMInvoicedetail: Record "CRM Invoicedetail")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMInvoicedetail);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(CRMInvoicedetail);
+    end;
+
+    /// <summary>
+    /// Gives a changed Dataverse invoice line the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMInvoicedetail">The invoice line being modified.</param>
+    internal procedure StampChangedInvoiceLine(var CRMInvoicedetail: Record "CRM Invoicedetail")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMInvoicedetail);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(CRMInvoicedetail);
+    end;
+
+    /// <summary>
+    /// Gives a new Dataverse quote the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMQuote">The quote being inserted.</param>
+    internal procedure StampNewQuote(var CRMQuote: Record "CRM Quote")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMQuote);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(CRMQuote);
+    end;
+
+    /// <summary>
+    /// Gives a changed Dataverse quote the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMQuote">The quote being modified.</param>
+    internal procedure StampChangedQuote(var CRMQuote: Record "CRM Quote")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMQuote);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(CRMQuote);
+    end;
+
+    /// <summary>
+    /// Gives a new Dataverse note the ID and timestamps Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMAnnotation">The note being inserted.</param>
+    internal procedure StampNewNote(var CRMAnnotation: Record "CRM Annotation")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMAnnotation);
+        StampNewRecord(RecordRef);
+        RecordRef.SetTable(CRMAnnotation);
+    end;
+
+    /// <summary>
+    /// Gives a changed Dataverse note the modified-on time Dataverse would give it.
+    /// </summary>
+    /// <param name="CRMAnnotation">The note being modified.</param>
+    internal procedure StampChangedNote(var CRMAnnotation: Record "CRM Annotation")
+    var
+        RecordRef: RecordRef;
+    begin
+        RecordRef.GetTable(CRMAnnotation);
+        SetDateTime(RecordRef, ModifiedOnTok, NextModifiedOn(RecordRef));
+        RecordRef.SetTable(CRMAnnotation);
     end;
 }
