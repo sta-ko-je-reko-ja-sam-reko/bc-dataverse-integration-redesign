@@ -60,7 +60,9 @@ re-stamps the coupling. Completions are dropped when their record fails, like ot
 | Page extension | 80409–80412 | DVI Sales Order, DVI Sales Order List, DVI Posted Sales Invoice, DVI Posted Sales Invoices | Redesigned *Dataverse* group |
 
 `DVI Generic Handler` implements `DVI IRecordCompletion` as the default (nothing to do). `DVI CRM Prices.RequireCoupledRecord`
-is now internal and shared, so customers are queued as prerequisites the same way as products.
+is now internal and shared, so customers are queued as prerequisites the same way as products. A customer or product
+whose mapping synchronizes only coupled records (Microsoft's default for CUSTOMER) is not queued; the invoice fails
+with an error asking to couple it first.
 
 ## Files
 
@@ -101,4 +103,7 @@ test/src/Core/codeunits/      SalesDocumentTests
   the Dataverse order list, `CRM Sales Order to Sales Order`) is not engine code and is unchanged.
 - Microsoft's subscribers that delete or archive a sales order's coupling when the order is posted or deleted are not
   engine events; they stay active.
-- Verified by compilation and unit tests only.
+- An order or invoice whose Dataverse customer is a contact is not supported: the customer field must be an account
+  coupled to a customer. Microsoft looks up the contact's parent account instead.
+- Verified by compilation, unit tests and integration tests against a simulated Dataverse (see the integration test
+  plan); not yet against a Dynamics 365 Sales environment.

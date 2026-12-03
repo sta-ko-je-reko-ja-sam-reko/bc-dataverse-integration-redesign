@@ -199,7 +199,8 @@ codeunit 80415 "DVI CRM Invoices"
         if not CRMConnectionSetup.Get() then
             Clear(CRMConnectionSetup);
         if CRMConnectionSetup."Is S.Order Integration Enabled" or CRMConnectionSetup."Bidirectional Sales Order Int." then begin
-            DocumentTotals.CalculatePostedSalesInvoiceTotals(SalesInvoiceHeader, TaxAmount, SalesInvoiceLine);
+            if SalesInvoiceLine.FindFirst() then
+                DocumentTotals.CalculatePostedSalesInvoiceTotals(SalesInvoiceHeader, TaxAmount, SalesInvoiceLine);
             CRMInvoice.TotalAmount := SalesInvoiceHeader."Amount Including VAT";
             CRMInvoice.TotalTax := TaxAmount;
             CRMInvoice.TotalAmountLessFreight := CRMInvoice.TotalAmount - CRMInvoice.TotalTax;

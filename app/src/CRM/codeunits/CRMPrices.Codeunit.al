@@ -18,6 +18,7 @@ codeunit 80410 "DVI CRM Prices"
 
     var
         NotCoupledErr: Label 'The %1 %2 is not coupled to Dataverse yet. It has been queued for synchronization; this record is synchronized again in the next run.', Comment = '%1 = table caption, %2 = number';
+        MustBeCoupledErr: Label 'The %1 %2 must be coupled to Dataverse first. The %3 mapping synchronizes only coupled records, so it is not synchronized automatically. Couple the record, or turn off Synch. Only Coupled Records on the %3 mapping.', Comment = '%1 = table caption, %2 = number, %3 = mapping name';
         UnitGroupNotFoundErr: Label 'The Dataverse unit group %1 was not found.', Comment = '%1 = unit group code';
         UnitNotFoundErr: Label 'The Dataverse unit %1 was not found in the unit group %2.', Comment = '%1 = unit of measure code, %2 = unit group ID';
 
@@ -222,6 +223,8 @@ codeunit 80410 "DVI CRM Prices"
         FilterRecordRef.Field(FilterRecordRef.SystemIdNo()).SetRange(LocalRecordRef.Field(LocalRecordRef.SystemIdNo()).Value());
         if FilterRecordRef.IsEmpty() then
             exit;
+        if IntegrationTableMapping."Synch. Only Coupled Records" then
+            Error(MustBeCoupledErr, LocalRecordRef.Caption(), Format(LocalRecordRef.Field(1).Value()), IntegrationTableMapping.Name);
         Context.AddPrerequisite(IntegrationTableMapping.Name, LocalRecordRef.Field(LocalRecordRef.SystemIdNo()).Value(), true);
         Error(NotCoupledErr, LocalRecordRef.Caption(), Format(LocalRecordRef.Field(1).Value()));
     end;

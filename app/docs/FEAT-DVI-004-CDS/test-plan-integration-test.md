@@ -36,10 +36,8 @@ the comparison with the standard one is the job of the FEAT-DVI-007 defect tests
 
 **Automation:** `DVI CDS Int. Tests.PersonContactGetsTheAccountAsParentAndBecomesItsPrimaryContact`
 
-Open: in the next run of the CUSTOMER mapping, the redesign copies the account's new primary contact into the
-customer, so the run reports one changed record. The account itself is recorded as synchronized, as
-Microsoft's code does. Whether the customer should take over the primary contact here is a design decision;
-until it is made, this part is not asserted.
+As in Microsoft's code, setting the primary contact records the account as synchronized when it was otherwise
+unchanged, so the next CUSTOMER run leaves the customer as it is.
 
 ## TEST-05 — Contact without business relation
 - **Given** a contact whose company has no customer or vendor
@@ -69,4 +67,11 @@ until it is made, this part is not asserted.
 
 **Automation:** `DVI CDS Int. Tests.CDSPagesShowTheRedesignedGroup`
 
-**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 111 of 111 tests in the test app).
+## TEST-09 — Account without primary contact, without the CONTACT mapping
+- **Given** no CONTACT mapping, and a new account in Dataverse without primary contact
+- **When** the CUSTOMER mapping runs
+- **Then** the customer is created without primary contact
+
+**Automation:** `DVI CDS Int. Tests.AccountWithoutPrimaryContactBecomesACustomerWithoutTheContactMapping`
+
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 123 of 123 tests in the test app).

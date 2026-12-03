@@ -139,6 +139,7 @@ codeunit 84029 "DVI CDS Int. Tests"
         CRMIntegrationRecord: Record "CRM Integration Record";
         IntegrationTableMapping: Record "Integration Table Mapping";
         CustomerIntegrationTableMapping: Record "Integration Table Mapping";
+        CouplingBefore: Text;
     begin
         // [GIVEN] A person contact of a synchronized customer's company (a second run changes nothing), and an account without primary contact
         Initialize(CustomerIntegrationTableMapping, CustomerIntegrationTableMapping.Direction::Bidirectional);
@@ -165,6 +166,37 @@ codeunit 84029 "DVI CDS Int. Tests"
         Assert.AreEqual(CRMAccount.AccountId, CRMContact.ParentCustomerId, 'Parent of the contact');
         CRMAccount.Get(CRMAccount.AccountId);
         Assert.AreEqual(CRMContact.ContactId, CRMAccount.PrimaryContactId, 'Primary contact of the account');
+
+        // [THEN] The account is recorded as synchronized, so the next CUSTOMER run reports nothing changed
+        CouplingBefore := TestLibrary.DescribeCoupling(TestData.CustomerMappingName(), Customer.RecordId());
+        ClearJobLog(TestData.CustomerMappingName());
+        TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", CustomerIntegrationTableMapping);
+        Assert.AreEqual(0, ModifiedInLastRun(TestData.CustomerMappingName()), 'The account must be recorded as synchronized. Before: ' + CouplingBefore + 'After: ' + TestLibrary.DescribeCoupling(TestData.CustomerMappingName(), Customer.RecordId()) + 'Jobs: ' + TestLibrary.DescribeJobs());
+    end;
+
+    [Test]
+    procedure AccountWithoutPrimaryContactBecomesACustomerWithoutTheContactMapping()
+    var
+        Customer: Record Customer;
+        CRMAccount: Record "CRM Account";
+        CRMIntegrationRecord: Record "CRM Integration Record";
+        IntegrationTableMapping: Record "Integration Table Mapping";
+        CustomerRecordId: RecordId;
+    begin
+        // [GIVEN] No CONTACT mapping, and a new account in Dataverse without primary contact
+        Initialize(IntegrationTableMapping, IntegrationTableMapping.Direction::FromIntegrationTable);
+        TestLibrary.RemoveMapping(TestData.ContactMappingName());
+        TestData.CreateDataverseCompany();
+        TestData.CreateAccount(CRMAccount);
+        TestData.LimitToCustomer(IntegrationTableMapping, '', CRMAccount.AccountId);
+
+        // [WHEN] The CUSTOMER mapping runs
+        TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", IntegrationTableMapping);
+
+        // [THEN] The customer is created without primary contact
+        Assert.IsTrue(CRMIntegrationRecord.FindRecordIDFromID(CRMAccount.AccountId, Database::Customer, CustomerRecordId), 'The account must be coupled.');
+        Customer.Get(CustomerRecordId);
+        Assert.AreEqual('', Customer."Primary Contact No.", 'Primary contact of the customer');
     end;
 
     [Test]

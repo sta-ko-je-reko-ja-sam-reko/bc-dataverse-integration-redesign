@@ -14,6 +14,9 @@ codeunit 84000 "DVI Test Library"
         TestConnectionTok: Label 'TEST', Locked = true;
         TestConnectionStringTok: Label '@@test@@', Locked = true;
         IntegrationUserNameTok: Label 'DVI Integration User', Locked = true;
+        CouplingDescriptionTxt: Label 'Business Central modified %1, synchronized %2; Dataverse modified %3, synchronized %4; results %5 / %6. ', Locked = true, Comment = '%1..%4 = date-times, %5 and %6 = results';
+        ChangeCheckTxt: Label 'Changed since the last synchronization: Business Central %1, Dataverse %2; couplings of the Dataverse record %3. ', Locked = true, Comment = '%1, %2 = booleans, %3 = count';
+        JobDescriptionTxt: Label '%1 direction %2: inserted %3, modified %4, deleted %5, failed %6, unchanged %7; ', Locked = true, Comment = '%1 = mapping, %2 = direction, %3..%7 = counts';
 
     /// <summary>
     /// Creates a Dataverse integration table mapping that the standard runner would run.
@@ -229,6 +232,72 @@ codeunit 84000 "DVI Test Library"
         CDSConnectionSetup.BaseCurrencyPrecision := CRMConnectionSetup.BaseCurrencyPrecision;
         CDSConnectionSetup.CurrencyDecimalPrecision := CRMConnectionSetup.CurrencyDecimalPrecision;
         CDSConnectionSetup.Modify(false);
+    end;
+
+    /// <summary>
+    /// Describes the coupling of a record for an assertion message: when each side was last modified and last
+    /// synchronized, and the result of the last synchronization in each direction.
+    /// </summary>
+    /// <param name="MappingName">The mapping of the record.</param>
+    /// <param name="LocalRecordId">The Business Central record.</param>
+    /// <returns>The description.</returns>
+    internal procedure DescribeCoupling(MappingName: Code[20]; LocalRecordId: RecordId): Text
+    var
+        CRMIntegrationRecord: Record "CRM Integration Record";
+        IntegrationTableMapping: Record "Integration Table Mapping";
+        IntegrationRecordManagement: Codeunit "Integration Record Management";
+        LocalRecordRef: RecordRef;
+        IntegrationRecordRef: RecordRef;
+        IntegrationModifiedOn: Text;
+        LocalChanged: Boolean;
+        IntegrationChanged: Boolean;
+    begin
+        if not CRMIntegrationRecord.FindByRecordID(LocalRecordId) then
+            exit('not coupled');
+        LocalRecordRef.Get(LocalRecordId);
+        IntegrationTableMapping.Get(MappingName);
+        IntegrationRecordRef.Open(IntegrationTableMapping."Integration Table ID");
+        IntegrationRecordRef.Field(IntegrationTableMapping."Integration Table UID Fld. No.").SetRange(CRMIntegrationRecord."CRM ID");
+        if IntegrationRecordRef.FindFirst() then begin
+            IntegrationModifiedOn := Format(IntegrationRecordRef.Field(IntegrationTableMapping."Int. Tbl. Modified On Fld. No.").Value(), 0, 9);
+            IntegrationChanged := IntegrationRecordManagement.IsModifiedAfterIntegrationTableRecordLastSynch(TableConnectionType::CRM,
+              CRMIntegrationRecord."CRM ID", IntegrationTableMapping."Table ID", IntegrationRecordRef.Field(IntegrationTableMapping."Int. Tbl. Modified On Fld. No.").Value());
+        end;
+        LocalChanged := IntegrationRecordManagement.IsModifiedAfterRecordLastSynch(TableConnectionType::CRM, LocalRecordId, LocalRecordRef.Field(LocalRecordRef.SystemModifiedAtNo()).Value());
+        exit(StrSubstNo(ChangeCheckTxt, LocalChanged, IntegrationChanged, CRMIntegrationRecordCount(CRMIntegrationRecord."CRM ID")) + StrSubstNo(CouplingDescriptionTxt,
+          Format(LocalRecordRef.Field(LocalRecordRef.SystemModifiedAtNo()).Value(), 0, 9), Format(CRMIntegrationRecord."Last Synch. Modified On", 0, 9),
+          IntegrationModifiedOn, Format(CRMIntegrationRecord."Last Synch. CRM Modified On", 0, 9),
+          CRMIntegrationRecord."Last Synch. Result", CRMIntegrationRecord."Last Synch. CRM Result"));
+    end;
+
+    local procedure CRMIntegrationRecordCount(CRMId: Guid): Integer
+    var
+        CRMIntegrationRecord: Record "CRM Integration Record";
+    begin
+        CRMIntegrationRecord.SetRange("CRM ID", CRMId);
+        exit(CRMIntegrationRecord.Count());
+    end;
+
+    /// <summary>
+    /// Describes the synchronization jobs in the log for an assertion message: mapping, direction and counts of each
+    /// job, and the error messages.
+    /// </summary>
+    /// <returns>The description.</returns>
+    internal procedure DescribeJobs() Description: Text
+    var
+        IntegrationSynchJob: Record "Integration Synch. Job";
+        IntegrationSynchJobErrors: Record "Integration Synch. Job Errors";
+    begin
+        IntegrationSynchJob.SetRange(Type, IntegrationSynchJob.Type::Synchronization);
+        if IntegrationSynchJob.FindSet() then
+            repeat
+                Description += StrSubstNo(JobDescriptionTxt, IntegrationSynchJob."Integration Table Mapping Name", IntegrationSynchJob."Synch. Direction",
+                  IntegrationSynchJob.Inserted, IntegrationSynchJob.Modified, IntegrationSynchJob.Deleted, IntegrationSynchJob.Failed, IntegrationSynchJob.Unchanged);
+            until IntegrationSynchJob.Next() = 0;
+        if IntegrationSynchJobErrors.FindSet() then
+            repeat
+                Description += IntegrationSynchJobErrors.Message + ' | ';
+            until IntegrationSynchJobErrors.Next() = 0;
     end;
 
     /// <summary>
