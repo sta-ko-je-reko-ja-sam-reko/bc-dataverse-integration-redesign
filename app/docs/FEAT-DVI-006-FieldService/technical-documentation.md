@@ -84,7 +84,11 @@ No new tables or fields.
 | Codeunit | 80834 | DVI FS Mapping Defaults | Field Service reset |
 | Page extension | 80800–80811 | Resource, Service Item, Location, Service Order Type, Project Task and Service Order pages; FS Connection Setup | *Field Service* group; reset |
 
-`DVI Table Synch.` asks the handler for indirectly changed records; `DVI Record Mapping Resolver` resolves by
+`DVI Table Synch.` asks the handler for indirectly changed records, since the Business Central watermark and within
+the mapping's table filter, and runs only the handler's unchanged step for those that did not change themselves, so
+the work order handler queues the changed lines without touching the order's coupling timestamps. Each action on the
+Field Service page extensions has its own `Visible`; the groups have none, as FEAT-DVI-002 requires.
+`DVI Record Mapping Resolver` resolves by
 integration table; `DVI Redirect` opens local records through `DVI ILocalRecordView` (default: the coupled record's
 card); the CRM resource pages are bound to *CRM Product*.
 

@@ -280,6 +280,31 @@ codeunit 84000 "DVI Test Library"
     end;
 
     /// <summary>
+    /// Empties the synchronization job log, so that a check of the next run sees only that run.
+    /// </summary>
+    internal procedure ClearJobLog()
+    var
+        IntegrationSynchJob: Record "Integration Synch. Job";
+    begin
+        IntegrationSynchJob.DeleteAll();
+    end;
+
+    /// <summary>
+    /// Returns how many records the synchronization jobs in the log inserted, modified, deleted or failed.
+    /// </summary>
+    /// <returns>The number of changed or failed records.</returns>
+    internal procedure ChangedRecords() Changed: Integer
+    var
+        IntegrationSynchJob: Record "Integration Synch. Job";
+    begin
+        IntegrationSynchJob.SetRange(Type, IntegrationSynchJob.Type::Synchronization);
+        if IntegrationSynchJob.FindSet() then
+            repeat
+                Changed += IntegrationSynchJob.Inserted + IntegrationSynchJob.Modified + IntegrationSynchJob.Deleted + IntegrationSynchJob.Failed;
+            until IntegrationSynchJob.Next() = 0;
+    end;
+
+    /// <summary>
     /// Describes the synchronization jobs in the log for an assertion message: mapping, direction and counts of each
     /// job, and the error messages.
     /// </summary>

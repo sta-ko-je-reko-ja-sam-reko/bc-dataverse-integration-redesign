@@ -21,7 +21,6 @@ pageextension 80808 "DVI FS Project Task List" extends "Job Task List"
             group(DVIFieldService)
             {
                 Caption = 'Field Service';
-                Visible = DVIFSShowGroup;
 
                 action(DVIFSOpenIntegrationRecord)
                 {
@@ -151,7 +150,6 @@ pageextension 80808 "DVI FS Project Task List" extends "Job Task List"
             group(DVIFSCategory)
             {
                 Caption = 'Field Service';
-                Visible = DVIFSShowGroup;
 
                 actionref(DVIFSSynchronize_Promoted; DVIFSSynchronize)
                 {
@@ -171,7 +169,6 @@ pageextension 80808 "DVI FS Project Task List" extends "Job Task List"
     var
         DVIFSRecordActions: Codeunit "DVI Record Actions";
         DVIFSActive: Boolean;
-        DVIFSShowGroup: Boolean;
         DVIFSShowOpen: Boolean;
         DVIFSShowSynchronize: Boolean;
         DVIFSShowSetUpCoupling: Boolean;
@@ -188,7 +185,6 @@ pageextension 80808 "DVI FS Project Task List" extends "Job Task List"
     begin
         DVIFSRecordActions.Refresh(Rec.RecordId(), Database::"FS Project Task");
         DVIFSActive := DVIFSRecordActions.IsActive();
-        DVIFSShowGroup := DVIFSRecordActions.ShowGroup();
         DVIFSShowOpen := DVIFSRecordActions.CanOpen();
         DVIFSShowSynchronize := DVIFSRecordActions.CanSynchronize();
         DVIFSShowSetUpCoupling := DVIFSRecordActions.CanSetUpCoupling();

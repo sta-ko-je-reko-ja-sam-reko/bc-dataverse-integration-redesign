@@ -204,7 +204,14 @@ enum value and it takes part in that choice. Details in `FEAT-DVI-003-ValueConve
   them done, such as a document's totals after its lines; the coupling is re-stamped afterwards, so these changes are
   not seen as edits in the next run.
 - **Indirect changes.** A handler can add records that changed only through related records to the outbound run
-  (`DVI IChangeDetection`), such as service orders whose lines changed.
+  (`DVI IChangeDetection`), such as service orders whose lines changed. They are found against the Business Central
+  watermark (*Synch. Int. Tbl. Mod. On Fltr.*) and kept to the mapping's table filter. Such a record that did not
+  change itself runs only its handler's unchanged step, as Microsoft raises `OnBeforeIgnoreUnchangedRecordHandled`:
+  its coupling timestamps are left alone, so a change made on the Dataverse side meanwhile is still seen by the
+  inbound run.
+- **Both sides changed, nothing to transfer.** A record handled as unchanged after its fields were compared keeps the
+  both-modified adjustment of its coupling timestamps, as a modify does, so a change on the other side is still
+  synchronized in the other direction (FEAT-DVI-007 defect 21).
 - **No posting inside a step.** Field Service consumption that Microsoft posts from an engine event becomes a
   follow-up action, with its own implementation that a partner can replace.
 - **Guards in one place.** The pipeline asks `DVI IConnection.IsEnabled` once per run; steps never check enablement.

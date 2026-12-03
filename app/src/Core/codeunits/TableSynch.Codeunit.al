@@ -324,16 +324,21 @@ codeunit 80006 "DVI Table Synch." implements "DVI ITableSynch"
         Context.SetJobId(JobId);
         Context.SetToIntegrationTable(true);
         ChangeDetection := MappingResolver.GetHandler(IntegrationTableMapping);
-        ChangeDetection.FindIndirectlyChanged(Context, IntegrationTableMapping."Synch. Modified On Filter", ChangedIds);
+        ChangeDetection.FindIndirectlyChanged(Context, IntegrationTableMapping."Synch. Int. Tbl. Mod. On Fltr.", ChangedIds);
         if ChangedIds.Count() = 0 then
             exit;
         SourceRecordRef.Open(IntegrationTableMapping."Table ID");
+        SourceRecordRef.SetView(IntegrationTableMapping.GetTableFilter());
+        RecordSynch.SetIndirectlyChanged(true);
         foreach SystemId in ChangedIds do
-            if not ProcessedIds.ContainsKey(SystemId) then
-                if SourceRecordRef.GetBySystemId(SystemId) then begin
+            if not ProcessedIds.ContainsKey(SystemId) then begin
+                SourceRecordRef.Field(SourceRecordRef.SystemIdNo()).SetRange(SystemId);
+                if SourceRecordRef.FindFirst() then begin
                     ProcessedIds.Set(SystemId, true);
                     SynchSourceRecord(IntegrationTableMapping, RecordSynch, SourceRecordRef, JobId, LatestModifiedOn);
                 end;
+            end;
+        RecordSynch.SetIndirectlyChanged(false);
         SourceRecordRef.Close();
     end;
 

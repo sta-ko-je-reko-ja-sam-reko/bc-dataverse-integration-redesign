@@ -29,6 +29,7 @@ codeunit 80007 "DVI Record Synch."
         SynchAction: Enum "DVI Synch Action";
         ForceModify: Boolean;
         IgnoreSynchOnlyCoupledRecords: Boolean;
+        IndirectlyChanged: Boolean;
         Initialized: Boolean;
         NotInitializedErr: Label 'The record synchronization was started before it was initialized.';
         CoupledRecordIsDeletedErr: Label 'The %1 record cannot be updated because it is coupled to a deleted record.', Comment = '%1 = source table caption';
@@ -57,6 +58,19 @@ codeunit 80007 "DVI Record Synch."
         ConflictPolicy := Handler;
         Initialized := FieldTransfer.LoadFieldMappings(IntegrationTableMapping, ToIntegrationTable);
         exit(Initialized);
+    end;
+
+    /// <summary>
+    /// Marks the records synchronized next as changed only through related records, such as a service order whose lines
+    /// changed. Such a record runs its handler's unchanged step even when it did not change itself, so the handler can
+    /// send the related records, as Microsoft's engine raises its unchanged-record event for it. Like that event, the step
+    /// leaves the coupling and its timestamps alone: recording the other side's modified time here would hide a change
+    /// made there from the synchronization in the other direction.
+    /// </summary>
+    /// <param name="NewIndirectlyChanged">True while the indirectly changed records are synchronized.</param>
+    internal procedure SetIndirectlyChanged(NewIndirectlyChanged: Boolean)
+    begin
+        IndirectlyChanged := NewIndirectlyChanged;
     end;
 
     /// <summary>
@@ -121,7 +135,7 @@ codeunit 80007 "DVI Record Synch."
             SynchAction::DVIModify, SynchAction::DVIForceModify:
                 ModifyDestination(BothModified);
             SynchAction::DVIIgnoreUnchanged:
-                HandleUnchanged();
+                HandleUnchanged(BothModified);
         end;
     end;
 
@@ -200,6 +214,8 @@ codeunit 80007 "DVI Record Synch."
             exit(true);
         if not SourceWasChanged then begin
             SynchAction := SynchAction::DVIIgnoreUnchanged;
+            if IndirectlyChanged then
+                RecordSync.Unchanged(Context, SourceRecordRef, DestinationRecordRef);
             exit(false);
         end;
         if IntegrationTableMapping.GetDirection() = IntegrationTableMapping.Direction::Bidirectional then
@@ -285,11 +301,11 @@ codeunit 80007 "DVI Record Synch."
         CouplingStore.UpdateTimestamp(IntegrationTableMapping, SourceRecordRef, DestinationRecordRef, Context.GetJobId(), BothModified);
     end;
 
-    local procedure HandleUnchanged()
+    local procedure HandleUnchanged(BothModified: Boolean)
     begin
         CouplingStore.UpdateCoupling(IntegrationTableMapping, SourceRecordRef, DestinationRecordRef);
         RecordSync.Unchanged(Context, SourceRecordRef, DestinationRecordRef);
-        CouplingStore.UpdateTimestamp(IntegrationTableMapping, SourceRecordRef, DestinationRecordRef, Context.GetJobId(), false);
+        CouplingStore.UpdateTimestamp(IntegrationTableMapping, SourceRecordRef, DestinationRecordRef, Context.GetJobId(), BothModified);
     end;
 
     local procedure RefreshLocalDestination()
