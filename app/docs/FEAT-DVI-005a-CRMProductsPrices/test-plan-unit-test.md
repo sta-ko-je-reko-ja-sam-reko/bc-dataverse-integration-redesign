@@ -37,4 +37,4 @@
 
 **Automation:** `DVI Sync Context Tests.PrerequisitesSurviveAFailedRecord`
 
-**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 102 of 102 tests in the test app).
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 111 of 111 tests in the test app).

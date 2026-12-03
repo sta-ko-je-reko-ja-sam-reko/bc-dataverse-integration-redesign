@@ -91,4 +91,124 @@ codeunit 84023 "DVI Dataverse Simulator"
     begin
         DataverseSimulation.StampChangedContact(Rec);
     end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Product", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewProduct(var Rec: Record "CRM Product"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewProduct(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Product", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedProduct(var Rec: Record "CRM Product"; var xRec: Record "CRM Product"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedProduct(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Uomschedule", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewUnitGroup(var Rec: Record "CRM Uomschedule"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewUnitGroup(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Uomschedule", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedUnitGroup(var Rec: Record "CRM Uomschedule"; var xRec: Record "CRM Uomschedule"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedUnitGroup(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Uom", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewUnit(var Rec: Record "CRM Uom"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewUnit(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Uom", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedUnit(var Rec: Record "CRM Uom"; var xRec: Record "CRM Uom"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedUnit(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Pricelevel", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewPriceList(var Rec: Record "CRM Pricelevel"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewPriceList(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Pricelevel", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedPriceList(var Rec: Record "CRM Pricelevel"; var xRec: Record "CRM Pricelevel"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedPriceList(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Productpricelevel", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewPriceListItem(var Rec: Record "CRM Productpricelevel"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewPriceListItem(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Productpricelevel", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedPriceListItem(var Rec: Record "CRM Productpricelevel"; var xRec: Record "CRM Productpricelevel"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedPriceListItem(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Opportunity", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewOpportunity(var Rec: Record "CRM Opportunity"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewOpportunity(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Opportunity", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedOpportunity(var Rec: Record "CRM Opportunity"; var xRec: Record "CRM Opportunity"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedOpportunity(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Uomschedule", OnAfterInsertEvent, '', false, false)]
+    local procedure CreateBaseUnitOfNewUnitGroup(var Rec: Record "CRM Uomschedule"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.CreateBaseUnit(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Invoice", OnBeforeInsertEvent, '', false, false)]
+    local procedure StampNewInvoice(var Rec: Record "CRM Invoice"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampNewInvoice(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"CRM Invoice", OnBeforeModifyEvent, '', false, false)]
+    local procedure StampChangedInvoice(var Rec: Record "CRM Invoice"; var xRec: Record "CRM Invoice"; RunTrigger: Boolean)
+    var
+        DataverseSimulation: Codeunit "DVI Dataverse Simulation";
+    begin
+        DataverseSimulation.StampChangedInvoice(Rec);
+    end;
 }
