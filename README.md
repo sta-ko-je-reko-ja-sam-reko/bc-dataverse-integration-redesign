@@ -28,9 +28,9 @@ Microsoft's entities are kept as they are: the setup tables, `Integration Table 
 
 ## Status
 
-Implemented through FEAT-DVI-010. Read [the architecture](app/docs/architecture.md) for how the app takes over a mapping and the
+Implemented through FEAT-DVI-011. Read [the architecture](app/docs/architecture.md) for how the app takes over a mapping and the
 interfaces each step is built on, and [`app/docs/analysis/`](app/docs/analysis/) for the inventory of Microsoft's
-CDS, CRM and Field Service subscribers it is based on. Implementation follows feature by feature (FEAT-DVI-001..010, see [`app/docs/`](app/docs/README.md)).
+CDS, CRM and Field Service subscribers it is based on. Implementation follows feature by feature (FEAT-DVI-001..011, see [`app/docs/`](app/docs/README.md)).
 
 ## Target
 

@@ -156,7 +156,13 @@ codeunit 80021 "DVI Coupling Store"
         CRMIntegrationRecord.DeleteAll(true);
     end;
 
-    local procedure StampMappingName(IntegrationTableMapping: Record "Integration Table Mapping"; IntegrationTableUid: Variant; var LocalRecordRef: RecordRef)
+    /// <summary>
+    /// Stamps the coupling of a Business Central record with the mapping it belongs to, so later synchronizations and actions use that mapping.
+    /// </summary>
+    /// <param name="IntegrationTableMapping">The mapping; a copy stamps its parent's name.</param>
+    /// <param name="IntegrationTableUid">The ID of the Dataverse record.</param>
+    /// <param name="LocalRecordRef">The Business Central record.</param>
+    internal procedure StampMappingName(IntegrationTableMapping: Record "Integration Table Mapping"; IntegrationTableUid: Variant; var LocalRecordRef: RecordRef)
     var
         CRMIntegrationRecord: Record "CRM Integration Record";
         MappingResolver: Codeunit "DVI Mapping Resolver";

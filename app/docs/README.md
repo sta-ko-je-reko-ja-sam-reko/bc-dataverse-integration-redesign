@@ -18,6 +18,7 @@
 | `FEAT-DVI-008-MultiCompany/` | Shared records keep their owning company; contacts of shared accounts; the Field Service reset keeps the setting |
 | `FEAT-DVI-009-DefaultSetup/` | The app's own *Use Default Synchronization Setup* for Dataverse and Dynamics 365 Sales, all mappings or the selected ones |
 | `FEAT-DVI-010-MCPTroubleshooting/` | API pages and an MCP configuration that let an AI agent troubleshoot the synchronization; its agent instructions |
+| `FEAT-DVI-011-MappingAwareCoupling/` | *Set Up Coupling*, *Match-Based Coupling*, *Delete Coupling* and *Create in Dataverse* on the page's mapping |
 | `FEAT-DVI-<n>-<Title>/` | One folder per feature: technical documentation, test plans, getting started |
 
 The app supports English only (`supportedLocales` en-US), so each feature has an English getting-started guide and no
