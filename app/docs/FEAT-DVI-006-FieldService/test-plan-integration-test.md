@@ -96,4 +96,4 @@ adds the posted quantity on top of the quantity it already holds, so a product r
 all eleven pages and Microsoft's Dataverse action on the resource pages. Whether the Field Service app's own group is
 hidden is checked by hand in the web client.
 
-**Status:** ✅ Pass. Every case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 158 of 158 tests in the test app).
+**Status:** ✅ Pass. Every case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 162 of 162 tests in the test app).

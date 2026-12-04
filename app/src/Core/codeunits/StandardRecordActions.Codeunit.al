@@ -14,6 +14,13 @@ codeunit 80032 "DVI Standard Record Actions" implements "DVI IIntegrationRecordV
         SynchronizationQueuedMsg: Label 'The synchronization of %1 records has been scheduled. You can follow it in the synchronization log.', Comment = '%1 = number of records';
         NothingToSynchronizeMsg: Label 'None of the selected records is coupled, so there is nothing to synchronize.';
         NoListPageErr: Label 'There is no list page for the Dataverse table %1.', Comment = '%1 = table caption';
+        NothingToUncoupleMsg: Label 'None of the selected records is coupled, so there is no coupling to delete.';
+        UncoupledMsg: Label 'The couplings of %1 records through the %2 mapping have been deleted.', Comment = '%1 = number of records, %2 = mapping name';
+        NothingToCoupleMsg: Label 'All selected records are already coupled.';
+        MatchCoupledMsg: Label 'Match-based coupling of %1 records through the %2 mapping has finished. You can see the result in the synchronization log.', Comment = '%1 = number of records, %2 = mapping name';
+        NothingToCreateMsg: Label 'All selected records are already coupled, so there is nothing to create in Dataverse.';
+        CreationQueuedMsg: Label 'The creation of %1 records in Dataverse through the %2 mapping has been scheduled. You can follow it in the synchronization log.', Comment = '%1 = number of records, %2 = mapping name';
+        SynchronizeNowQst: Label 'The record is coupled. Do you want to synchronize it now?';
 
     procedure CanOpenIntegrationRecord(var Context: Codeunit "DVI Record Action Context"): Boolean
     begin
@@ -39,16 +46,17 @@ codeunit 80032 "DVI Standard Record Actions" implements "DVI IIntegrationRecordV
     var
         IntegrationTableMapping: Record "Integration Table Mapping";
         CRMIntegrationManagement: Codeunit "CRM Integration Management";
+        MappingCoupling: Codeunit "DVI Mapping Coupling";
         SystemIds: List of [Guid];
         IntegrationIds: List of [Guid];
         Direction: Integer;
     begin
         Context.GetMapping(IntegrationTableMapping);
         if (SelectedRecordRef.Count() = 1) and not Context.IsCoupled() then begin
-            CRMIntegrationManagement.DefineCoupling(Context.GetRecordId());
+            SetUpCoupling(Context);
             exit;
         end;
-        CollectCoupledRecords(SelectedRecordRef, SystemIds, IntegrationIds);
+        MappingCoupling.CollectCoupled(SelectedRecordRef, SystemIds, IntegrationIds);
         if SystemIds.Count() = 0 then begin
             Message(NothingToSynchronizeMsg);
             exit;
@@ -66,9 +74,15 @@ codeunit 80032 "DVI Standard Record Actions" implements "DVI IIntegrationRecordV
 
     procedure SetUpCoupling(var Context: Codeunit "DVI Record Action Context")
     var
+        IntegrationTableMapping: Record "Integration Table Mapping";
         CRMIntegrationManagement: Codeunit "CRM Integration Management";
+        MappingCoupling: Codeunit "DVI Mapping Coupling";
     begin
-        CRMIntegrationManagement.DefineCoupling(Context.GetRecordId());
+        Context.GetMapping(IntegrationTableMapping);
+        if MappingCoupling.SharesTableWithOtherMappings(IntegrationTableMapping) then
+            CoupleThroughMapping(IntegrationTableMapping, Context.GetRecordId(), Context.GetIntegrationId())
+        else
+            CRMIntegrationManagement.DefineCoupling(Context.GetRecordId());
     end;
 
     procedure CanDeleteCoupling(var Context: Codeunit "DVI Record Action Context"): Boolean
@@ -78,21 +92,51 @@ codeunit 80032 "DVI Standard Record Actions" implements "DVI IIntegrationRecordV
 
     procedure DeleteCoupling(var Context: Codeunit "DVI Record Action Context"; var SelectedRecordRef: RecordRef)
     var
-        CRMCouplingManagement: Codeunit "CRM Coupling Management";
+        IntegrationTableMapping: Record "Integration Table Mapping";
+        MappingCoupling: Codeunit "DVI Mapping Coupling";
+        SystemIds: List of [Guid];
+        IntegrationIds: List of [Guid];
     begin
-        CRMCouplingManagement.RemoveCoupling(SelectedRecordRef);
+        Context.GetMapping(IntegrationTableMapping);
+        MappingCoupling.CollectCoupled(SelectedRecordRef, SystemIds, IntegrationIds);
+        if SystemIds.Count() = 0 then begin
+            Message(NothingToUncoupleMsg);
+            exit;
+        end;
+        MappingCoupling.Uncouple(IntegrationTableMapping, SystemIds);
+        Message(UncoupledMsg, SystemIds.Count(), IntegrationTableMapping.Name);
     end;
 
     procedure CanMatchBasedCoupling(var Context: Codeunit "DVI Record Action Context"): Boolean
+    var
+        IntegrationTableMapping: Record "Integration Table Mapping";
     begin
-        exit(Context.HasMapping());
+        if not Context.HasMapping() then
+            exit(false);
+        Context.GetMapping(IntegrationTableMapping);
+        exit(IntegrationTableMapping."Coupling Codeunit ID" <> 0);
     end;
 
     procedure MatchBasedCoupling(var Context: Codeunit "DVI Record Action Context"; var SelectedRecordRef: RecordRef)
     var
-        CRMIntegrationManagement: Codeunit "CRM Integration Management";
+        IntegrationTableMapping: Record "Integration Table Mapping";
+        IntegrationFieldMapping: Record "Integration Field Mapping";
+        MappingCoupling: Codeunit "DVI Mapping Coupling";
+        SystemIds: List of [Guid];
     begin
-        CRMIntegrationManagement.MatchBasedCoupling(SelectedRecordRef);
+        Context.GetMapping(IntegrationTableMapping);
+        MappingCoupling.CollectUncoupled(SelectedRecordRef, SystemIds);
+        if SystemIds.Count() = 0 then begin
+            Message(NothingToCoupleMsg);
+            exit;
+        end;
+        IntegrationFieldMapping.SetRange("Integration Table Mapping Name", IntegrationTableMapping.Name);
+        IntegrationFieldMapping.SetRange("Constant Value", '');
+        if Page.RunModal(Page::"Match Based Coupling Criteria", IntegrationFieldMapping) <> Action::LookupOK then
+            exit;
+        IntegrationTableMapping.Get(IntegrationTableMapping.Name);
+        MappingCoupling.CoupleByMatch(IntegrationTableMapping, SystemIds);
+        Message(MatchCoupledMsg, SystemIds.Count(), IntegrationTableMapping.Name);
     end;
 
     procedure CanCreateInDataverse(var Context: Codeunit "DVI Record Action Context"): Boolean
@@ -102,9 +146,20 @@ codeunit 80032 "DVI Standard Record Actions" implements "DVI IIntegrationRecordV
 
     procedure CreateInDataverse(var Context: Codeunit "DVI Record Action Context"; var SelectedRecordRef: RecordRef)
     var
+        IntegrationTableMapping: Record "Integration Table Mapping";
         CRMIntegrationManagement: Codeunit "CRM Integration Management";
+        MappingCoupling: Codeunit "DVI Mapping Coupling";
+        SystemIds: List of [Guid];
+        NoIntegrationIds: List of [Guid];
     begin
-        CRMIntegrationManagement.CreateNewRecordsInCRM(SelectedRecordRef);
+        Context.GetMapping(IntegrationTableMapping);
+        MappingCoupling.CollectUncoupled(SelectedRecordRef, SystemIds);
+        if SystemIds.Count() = 0 then begin
+            Message(NothingToCreateMsg);
+            exit;
+        end;
+        CRMIntegrationManagement.EnqueueSyncJob(IntegrationTableMapping, SystemIds, NoIntegrationIds, IntegrationTableMapping.Direction::ToIntegrationTable, false);
+        Message(CreationQueuedMsg, SystemIds.Count(), IntegrationTableMapping.Name);
     end;
 
     procedure CanCreateInBusinessCentral(var Context: Codeunit "DVI Record Action Context"): Boolean
@@ -162,19 +217,32 @@ codeunit 80032 "DVI Standard Record Actions" implements "DVI IIntegrationRecordV
         exit(PageManagement.PageRun(LocalRecordId));
     end;
 
-    local procedure CollectCoupledRecords(var SelectedRecordRef: RecordRef; var SystemIds: List of [Guid]; var IntegrationIds: List of [Guid])
+    local procedure CoupleThroughMapping(IntegrationTableMapping: Record "Integration Table Mapping"; LocalRecordId: RecordId; CoupledIntegrationId: Guid)
     var
-        CRMIntegrationRecord: Record "CRM Integration Record";
+        CRMIntegrationManagement: Codeunit "CRM Integration Management";
+        MappingCoupling: Codeunit "DVI Mapping Coupling";
+        LookupCRMTables: Codeunit "Lookup CRM Tables";
+        LocalRecordRef: RecordRef;
+        SystemIds: List of [Guid];
+        IntegrationIds: List of [Guid];
         IntegrationId: Guid;
+        Direction: Integer;
     begin
-        if not SelectedRecordRef.FindSet() then
+        IntegrationId := CoupledIntegrationId;
+        if not LookupCRMTables.Lookup(IntegrationTableMapping."Integration Table ID", IntegrationTableMapping."Table ID", CoupledIntegrationId, IntegrationId) then
             exit;
-        repeat
-            if CRMIntegrationRecord.FindIDFromRecordID(SelectedRecordRef.RecordId(), IntegrationId) then begin
-                SystemIds.Add(SelectedRecordRef.Field(SelectedRecordRef.SystemIdNo()).Value());
-                IntegrationIds.Add(IntegrationId);
-            end;
-        until SelectedRecordRef.Next() = 0;
+        if IsNullGuid(IntegrationId) then
+            exit;
+        MappingCoupling.Couple(IntegrationTableMapping, LocalRecordId, IntegrationId);
+        if not Confirm(SynchronizeNowQst, true) then
+            exit;
+        if not ChooseDirection(IntegrationTableMapping, Direction) then
+            exit;
+        LocalRecordRef.Get(LocalRecordId);
+        SystemIds.Add(LocalRecordRef.Field(LocalRecordRef.SystemIdNo()).Value());
+        IntegrationIds.Add(IntegrationId);
+        CRMIntegrationManagement.EnqueueSyncJob(IntegrationTableMapping, SystemIds, IntegrationIds, Direction, true);
+        Message(SynchronizationQueuedMsg, SystemIds.Count());
     end;
 
     local procedure ChooseDirection(IntegrationTableMapping: Record "Integration Table Mapping"; var Direction: Integer): Boolean

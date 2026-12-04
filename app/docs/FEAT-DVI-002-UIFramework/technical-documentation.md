@@ -105,9 +105,8 @@ interface, bind each action's `Visible` (never the group's) to booleans filled f
 - This feature adopts the framework on Customer Card and Customer List, as the pilot; the other pages from
   `analysis/ui-and-entry-points.md` §A are adopted by FEAT-DVI-004 (CDS), FEAT-DVI-005a/b (Sales) and FEAT-DVI-006
   (Field Service), and *Update Account Statistics* by FEAT-DVI-005a.
-- *Set Up Coupling*, *Match-Based Coupling*, *Delete Coupling* and *Create in Dataverse* still call Microsoft's
-  procedures, which resolve the mapping by table; on a table with several mappings they may pick another mapping
-  than the one the page shows (planned as FEAT-DVI-011).
+- *Set Up Coupling*, *Match-Based Coupling*, *Delete Coupling* and *Create in Dataverse* called Microsoft's
+  procedures, which resolve the mapping by table; since FEAT-DVI-011 they work on the page's mapping.
 - The coupling dialog lookups (`OnLookupCRMTables`), setup-page *Synchronize Now* (`OnSynchronizeNow`) and the
   error-list navigation keep Microsoft's behaviour: they already route through the takeover or need no change.
 - Verified by compilation, unit tests and integration tests against a simulated Dataverse (see the integration test

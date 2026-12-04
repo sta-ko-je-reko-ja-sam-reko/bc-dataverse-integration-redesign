@@ -29,6 +29,7 @@ permissionset 80000 "DVI Full"
         page "DVI API Couplings" = X,
         page "DVI API Field Converters" = X,
         codeunit "DVI MCP Setup" = X,
+        codeunit "DVI Mapping Coupling" = X,
         codeunit "DVI Troubleshooting" = X,
         codeunit "DVI Service Locator" = X,
         codeunit "DVI Feature Mgt." = X,
