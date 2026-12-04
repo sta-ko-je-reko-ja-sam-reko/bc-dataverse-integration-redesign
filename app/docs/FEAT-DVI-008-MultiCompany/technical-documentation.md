@@ -93,10 +93,8 @@ test/src/Core/codeunits/        MultiCompanyTests, MultiCompanyIntTests
 
 ## Known Limitations
 
-- **Microsoft's resets of the CDS and Dynamics 365 Sales mappings still switch the setting off.** They are
-  Microsoft's (*Use Default Synchronization Setup* on *Dataverse Connection Setup* and *Dynamics 365 Connection
-  Setup*); the app keeps the assignments of those mappings but not this setting. Switch it on again after such a
-  reset.
+- The Dataverse and Dynamics 365 Sales resets keep the setting since FEAT-DVI-009, which takes them over from
+  Microsoft.
 - Switching the setting on asks for confirmation and shows messages from Microsoft's code; the app adds nothing to
   that dialog.
 - The owner of a shared record is the company that wrote it first. Handing a record over to another company is done

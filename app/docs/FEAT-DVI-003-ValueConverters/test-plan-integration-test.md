@@ -33,4 +33,4 @@ coupled salespeople, contacts and currencies from `DVI Dataverse Test Data`.
 
 **Automation:** `DVI Converters Int. Tests.ConverterSetToDirectLeavesTheValueUnconverted`
 
-**Status:** ✅ Pass. Every case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 148 of 148 tests in the test app).
+**Status:** ✅ Pass. Every case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 151 of 151 tests in the test app).

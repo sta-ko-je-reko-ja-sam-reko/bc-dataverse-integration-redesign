@@ -15,8 +15,7 @@ gets the change in its next synchronization.
 
 Sales orders and opportunities are never shared: with the setting on, a company reads only its own.
 
-## After resetting the Field Service mappings
+## After resetting the mappings
 
-**Use Default Synchronization Setup** on **Field Service Connection Setup** keeps the setting on the mappings that
-had it. The same action on **Dataverse Connection Setup** and **Dynamics 365 Connection Setup** is Microsoft's and
-switches it off: switch it on again afterwards.
+**Use Default Synchronization Setup** on **Field Service Connection Setup**, **Dataverse Connection Setup**,
+**Dynamics 365 Connection Setup** and **Integration Table Mappings** keeps the setting on the mappings that had it.

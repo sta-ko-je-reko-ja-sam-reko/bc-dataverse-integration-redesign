@@ -174,9 +174,9 @@ Extension points for dependent apps: an `enumextension` of **DVI Sync Handler** 
   Those handlers come with FEAT-DVI-004 to 006.
 - Field values are transferred directly; Microsoft's value conversions in `OnTransferFieldData` (owner, coupled
   primary keys, currency, unit groups) come back as value converters in FEAT-DVI-003.
-- Microsoft's *Use Default Synchronization Setup* still re-creates the mapping definitions; the assignments survive
-  it because they are kept by mapping name. The app-owned re-creation of the Field Service mappings is part of
-  FEAT-DVI-006.
+- The assignments survive *Use Default Synchronization Setup* because they are kept by mapping name. The app-owned
+  re-creation of the mappings is part of FEAT-DVI-006 (Field Service) and FEAT-DVI-009 (Dataverse and Dynamics 365
+  Sales).
 - Records of option mappings whose last synchronization to Dataverse failed are retried only when they change
   again.
 - Multi-company synchronization is FEAT-DVI-008.
