@@ -339,6 +339,25 @@ Each feature is a `FEAT-DVI-<n>` folder under `app/docs/` and ships as its own p
 | FEAT-DVI-013 MCP coupling lookups | Troubleshooting tools that find a record's coupling by its number or as errors show it, and list the couplings of option mappings | 80000–80199 |
 | FEAT-DVI-014 Background coupling of selections | *Delete Coupling* and *Match-Based Coupling* of several selected records queue Microsoft's coupling and uncoupling job runners on a copy of the page's mapping | 80000–80199 |
 
+### 6.1 Planned
+
+Not started. The order is the planned order; each closes a known limitation of an implemented feature.
+
+| Feature | Content | Closes |
+|---|---|---|
+| FEAT-DVI-015 Converter maintenance | A field mapping added to a switched mapping gets its default converter when it is added; *Reset to Default Converters* on *Integration Field Converters* reassigns the defaults of a mapping, so a mapping switched before a newer converter existed (for example *Order customer* on the sales order customer) gets it | FEAT-DVI-003, FEAT-DVI-012 |
+| FEAT-DVI-016 Option retry and coupling lookup | Payment terms, shipment methods and shipping agents whose last synchronization to Dataverse failed are retried by the next run, not only after they change; *Set Up Coupling* filters the Dataverse records with the page's mapping, not the first mapping of the Dataverse table | FEAT-DVI-001, FEAT-DVI-011 |
+| FEAT-DVI-017 Contact parent chain | A Dataverse order whose customer is a contact whose parent is a contact follows the chain up to the account | FEAT-DVI-012 |
+
+Waiting for something outside this repository:
+
+| Item | Waits for |
+|---|---|
+| Verification against a real Dataverse environment (Dynamics 365 Sales, Field Service), including the manual MCP cases of FEAT-DVI-010 and 013 and the job queue case of FEAT-DVI-014 | Dataverse environments |
+| Business Skills for the app's features | Business Central 30 |
+| Fulfilling a completely shipped order in Dataverse (FEAT-DVI-005b) | A real Dataverse environment to verify the fulfil request |
+| Adding users to the default owning team (FEAT-DVI-004) | A public procedure from Microsoft; today it is on-premises only |
+
 ## 7. Decisions
 
 Taken by the owner on 2026-10-04:
