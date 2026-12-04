@@ -49,6 +49,11 @@ enum 80004 "DVI Value Converter" implements "DVI IValueConverter"
         Caption = 'Write-in product';
         Implementation = "DVI IValueConverter" = "DVI Write-in Product Converter";
     }
+    value(57; DVIOrderCustomer)
+    {
+        Caption = 'Order customer';
+        Implementation = "DVI IValueConverter" = "DVI Order Customer Converter";
+    }
     value(60; DVICoupledRecordKey)
     {
         Caption = 'Coupled record key';

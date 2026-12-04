@@ -104,6 +104,7 @@ permissionset 80000 "DVI Full"
         codeunit "DVI CRM Sales Orders" = X,
         codeunit "DVI CRM Invoices" = X,
         codeunit "DVI Write-in Product Converter" = X,
+        codeunit "DVI Order Customer Converter" = X,
         codeunit "DVI Bookable Resource Handler" = X,
         codeunit "DVI Customer Asset Handler" = X,
         codeunit "DVI Warehouse Handler" = X,

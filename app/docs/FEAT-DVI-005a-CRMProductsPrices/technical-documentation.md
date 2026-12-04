@@ -108,8 +108,9 @@ test/src/Core/codeunits/     CRMHandlerTests, SyncContextTests
 - `GetDocumentMetadataInfo` of `CRM Option Mapping` is internal, so the entity and field names of the sales document
   option sets are fixed in `DVI Sales Option Handler` (`salesorder`, `quote`, `invoice`; `paymenttermscode`,
   `freighttermscode`, `shippingmethodcode`). A partner with other option sets uses its own handler value.
-- Microsoft runs `SyncDocumentOptionSets` when the connection is set up; here it is a public procedure of
-  `DVI Sales Option Handler` and is not called automatically yet.
+- When the Dynamics 365 Sales connection is enabled, Microsoft's own `SyncDocumentOptionSets` runs (from the
+  *Is Enabled* field of *Dynamics 365 Sales Connection Setup*, which the app leaves alone) and writes every coupled
+  option. `DVI Sales Option Handler.SyncDocumentOptionSets` does the same on demand.
 - The account statistics FactBox reads Dataverse directly and is unchanged.
 - Verified by compilation, unit tests and integration tests against a simulated Dataverse (see the integration test
   plan); not yet against a real Dataverse environment.

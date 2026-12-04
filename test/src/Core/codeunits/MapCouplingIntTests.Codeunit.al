@@ -43,7 +43,7 @@ codeunit 84040 "DVI Map. Coupling Int. Tests"
         TestLibrary.RunQueuedSynchronization();
 
         // [THEN] A contact is created, not an account, and the coupling carries the second mapping
-        Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(Customer.RecordId()), 'The customer must be coupled.');
+        Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(Customer.RecordId()), 'The customer must be coupled. Jobs: ' + TestLibrary.DescribeJobs());
         Assert.IsTrue(CRMContact.Get(CRMIntegrationRecord."CRM ID"), 'The customer must be coupled to a contact.');
         Assert.AreEqual(Customer.Name, CRMContact.LastName, 'Last name of the contact');
         Assert.IsFalse(CRMAccount.Get(CRMIntegrationRecord."CRM ID"), 'No account may be created.');

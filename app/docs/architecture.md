@@ -335,6 +335,7 @@ Each feature is a `FEAT-DVI-<n>` folder under `app/docs/` and ships as its own p
 | FEAT-DVI-009 Default synchronization setup | This app's Dataverse and Dynamics 365 Sales resets in place of Microsoft's (through `OnBeforeResetConfiguration`), keeping the user's field mappings and multi-company synchronization; reset of selected mappings on *Integration Table Mappings* | 80200–80399, 80400–80799 |
 | FEAT-DVI-010 MCP troubleshooting | Read-only API pages for mappings, synchronization jobs and errors, couplings and field converters, with set-based bound actions; the `DVI TROUBLESHOOTING` MCP configuration and its agent instructions | 80000–80199 |
 | FEAT-DVI-011 Mapping-aware coupling | The record actions *Set Up Coupling*, *Match-Based Coupling*, *Delete Coupling* and *Create in Dataverse* work on the page's mapping, not the first mapping of the table | 80000–80199 |
+| FEAT-DVI-012 Dataverse orders of contacts | A Dataverse order whose customer is a contact becomes an order of the customer coupled to the contact's parent account and keeps the contact in Dataverse (`DVI Order Customer Converter`) | 80400–80799 |
 
 ## 7. Decisions
 

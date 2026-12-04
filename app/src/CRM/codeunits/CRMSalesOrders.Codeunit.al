@@ -24,6 +24,34 @@ codeunit 80414 "DVI CRM Sales Orders"
         WriteInProductErr: Label 'The Dataverse order line has a write-in product. Choose the write-in product in Sales & Receivables Setup.';
 
     /// <summary>
+    /// Keeps a contact as the customer of a Dataverse order when the order's customer in Business Central is still the contact's parent account, instead of replacing the contact with the account.
+    /// </summary>
+    /// <param name="CRMSalesorderRecordRef">The Dataverse order after the field transfer.</param>
+    internal procedure KeepContactCustomer(var CRMSalesorderRecordRef: RecordRef)
+    var
+        CRMSalesorder: Record "CRM Salesorder";
+        StoredCRMSalesorder: Record "CRM Salesorder";
+        CRMContact: Record "CRM Contact";
+    begin
+        CRMSalesorderRecordRef.SetTable(CRMSalesorder);
+        if IsNullGuid(CRMSalesorder.SalesOrderId) or (CRMSalesorder.CustomerIdType <> CRMSalesorder.CustomerIdType::account) then
+            exit;
+        StoredCRMSalesorder.SetLoadFields(CustomerId, CustomerIdType);
+        if not StoredCRMSalesorder.Get(CRMSalesorder.SalesOrderId) then
+            exit;
+        if StoredCRMSalesorder.CustomerIdType <> StoredCRMSalesorder.CustomerIdType::contact then
+            exit;
+        CRMContact.SetLoadFields(ParentCustomerId);
+        if not CRMContact.Get(StoredCRMSalesorder.CustomerId) then
+            exit;
+        if CRMContact.ParentCustomerId <> CRMSalesorder.CustomerId then
+            exit;
+        CRMSalesorder.CustomerId := StoredCRMSalesorder.CustomerId;
+        CRMSalesorder.CustomerIdType := StoredCRMSalesorder.CustomerIdType;
+        CRMSalesorderRecordRef.GetTable(CRMSalesorder);
+    end;
+
+    /// <summary>
     /// Returns whether sales orders are synchronized in both directions.
     /// </summary>
     /// <returns>True when bidirectional sales order integration is enabled.</returns>
