@@ -32,4 +32,4 @@
 ## TEST-09 — A completion is dropped when its record fails
 **Automation:** `DVI Sales Document Tests.CompletionIsDroppedWhenItsRecordFails`
 
-**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 171 of 171 tests in the test app).
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 173 of 173 tests in the test app).

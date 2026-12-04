@@ -93,4 +93,4 @@ connected to a Dynamics 365 Sales test environment.
 
 **Automation:** `DVI CRM Products Int. Tests.SalesPagesShowTheRedesignedGroup` (item, resource, customer price group and opportunity pages) and `DVI CRM Products Int. Tests.ProductIsHiddenOnAMappingFromDataverse`. The price list pages stay manual.
 
-**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 171 of 171 tests in the test app).
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 173 of 173 tests in the test app).

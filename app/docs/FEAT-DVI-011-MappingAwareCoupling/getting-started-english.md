@@ -7,9 +7,10 @@ accounts and with contacts, the coupling actions on a page now work with the map
 
 - **Create in Dataverse** creates the record in the page's Dataverse table, for every selected record that isn't
   coupled yet. The creation runs in the background; follow it in the synchronization log.
-- **Delete Coupling** removes the couplings of the selected records right away.
+- **Delete Coupling** removes the couplings of the selected records: right away for one record, in the background
+  for several.
 - **Match-Based Coupling** asks for the matching criteria of the page's mapping and then couples the selected records
-  that aren't coupled yet, right away.
+  that aren't coupled yet: right away for one record, in the background for several.
 - **Set Up Coupling** lets you pick the Dataverse record to couple from the page's Dataverse table, and then asks
   whether to synchronize the record now.
 

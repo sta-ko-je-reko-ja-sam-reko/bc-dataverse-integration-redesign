@@ -74,10 +74,9 @@ test/src/Core/codeunits/         MapCouplingIntTests
 
 ## Known Limitations
 
-- *Delete Coupling* and *Match-Based Coupling* run in the foreground instead of as a queued job: Microsoft's
-  procedures that queue coupling and uncoupling jobs are on-premises only. A large selection keeps the page busy
-  until the run ends; for whole tables use *Match-Based Coupling* and *Delete Couplings* on *Integration Table
-  Mappings*, which queue a job.
+- *Delete Coupling* and *Match-Based Coupling* ran in the foreground, because Microsoft's procedures that queue
+  coupling and uncoupling jobs are on-premises only; since FEAT-DVI-014 a selection of several records is queued as
+  a job, and one record stays in the foreground.
 - With several Dataverse mappings to the same Dataverse table, Microsoft's lookup filters the Dataverse records
   with the first of those mappings' filters.
 - Verified by compilation and integration tests against a simulated Dataverse (see the integration test plan); not

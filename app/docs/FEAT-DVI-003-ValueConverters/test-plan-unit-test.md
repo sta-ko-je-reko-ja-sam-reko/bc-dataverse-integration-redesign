@@ -26,4 +26,4 @@
 
 The field transfer tests of FEAT-DVI-001 (TEST-16 to 19) cover *Direct* through the new context parameter.
 
-**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 171 of 171 tests in the test app).
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 173 of 173 tests in the test app).

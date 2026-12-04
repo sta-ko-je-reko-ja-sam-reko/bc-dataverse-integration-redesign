@@ -6,6 +6,7 @@ using Microsoft.Integration.Dataverse;
 using Microsoft.Integration.SyncEngine;
 using Microsoft.Sales.Customer;
 using System.TestLibraries.Utilities;
+using System.Threading;
 
 codeunit 84040 "DVI Map. Coupling Int. Tests"
 {
@@ -18,6 +19,7 @@ codeunit 84040 "DVI Map. Coupling Int. Tests"
         TestLibrary: Codeunit "DVI Test Library";
         TestData: Codeunit "DVI Dataverse Test Data";
         ContactMappingTok: Label 'DVICUST2', Locked = true;
+        SelectionFilterTok: Label '%1|%2', Locked = true, Comment = '%1, %2 = customer numbers';
 
     [Test]
     [HandlerFunctions('QueuedMessageHandler')]
@@ -142,6 +144,88 @@ codeunit 84040 "DVI Map. Coupling Int. Tests"
         LibraryVariableStorage.AssertEmpty();
     end;
 
+    [Test]
+    [HandlerFunctions('QueuedMessageHandler')]
+    procedure DeleteCouplingOfSeveralRecordsRunsInTheBackground()
+    var
+        Customer: array[2] of Record Customer;
+        CRMContact: array[2] of Record "CRM Contact";
+        CRMIntegrationRecord: Record "CRM Integration Record";
+        IntegrationSynchJob: Record "Integration Synch. Job";
+        RecordActions: Codeunit "DVI Record Actions";
+        SelectedRecordRef: RecordRef;
+        i: Integer;
+    begin
+        // [GIVEN] Two customers coupled to contacts through the second mapping of customers
+        Initialize();
+        CreateCustomer('DVIMC05', 'DVI Mapping Coupling 05', Customer[1]);
+        CreateCustomer('DVIMC06', 'DVI Mapping Coupling 06', Customer[2]);
+        for i := 1 to 2 do begin
+            CreateContact(Customer[i].Name, CRMContact[i]);
+            TestData.Couple(Customer[i].RecordId(), CRMContact[i].ContactId, CRMContact[i].ModifiedOn, ContactMappingTok);
+        end;
+        TestLibrary.ClearJobLog();
+        SelectCustomers(Customer, SelectedRecordRef);
+
+        // [WHEN] Delete Coupling is chosen for both on a page of that mapping
+        RecordActions.Refresh(Customer[1].RecordId(), Database::"CRM Contact");
+        RecordActions.DeleteCoupling(SelectedRecordRef);
+
+        // [THEN] An uncoupling job of a copy of the second mapping is queued, and the couplings stay until it runs
+        AssertJobQueuedForMapping(Codeunit::"Int. Uncouple Job Runner");
+        Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(Customer[1].RecordId()), 'The coupling must stay until the job runs.');
+
+        // [WHEN] The queued job runs
+        TestLibrary.RunQueuedJob(Codeunit::"Int. Uncouple Job Runner");
+
+        // [THEN] Both couplings are gone, through an uncoupling job of the second mapping; the contacts stay
+        for i := 1 to 2 do begin
+            Assert.IsFalse(CRMIntegrationRecord.FindByRecordID(Customer[i].RecordId()), 'The coupling must be deleted. Jobs: ' + TestLibrary.DescribeJobs());
+            Assert.IsTrue(CRMContact[i].Get(CRMContact[i].ContactId), 'The contact must stay.');
+        end;
+        IntegrationSynchJob.SetRange(Type, IntegrationSynchJob.Type::Uncoupling);
+        IntegrationSynchJob.SetRange("Integration Table Mapping Name", ContactMappingTok);
+        Assert.RecordIsNotEmpty(IntegrationSynchJob);
+    end;
+
+    [Test]
+    [HandlerFunctions('CouplingCriteriaModalPageHandler,QueuedMessageHandler')]
+    procedure MatchBasedCouplingOfSeveralRecordsRunsInTheBackground()
+    var
+        Customer: array[2] of Record Customer;
+        CRMContact: array[2] of Record "CRM Contact";
+        CRMIntegrationRecord: Record "CRM Integration Record";
+        RecordActions: Codeunit "DVI Record Actions";
+        SelectedRecordRef: RecordRef;
+        i: Integer;
+    begin
+        // [GIVEN] Two customers that are not coupled, and a contact whose last name matches the name of each
+        Initialize();
+        CreateCustomer('DVIMC07', 'DVI Mapping Coupling 07', Customer[1]);
+        CreateCustomer('DVIMC08', 'DVI Mapping Coupling 08', Customer[2]);
+        for i := 1 to 2 do
+            CreateContact(Customer[i].Name, CRMContact[i]);
+        SelectCustomers(Customer, SelectedRecordRef);
+
+        // [WHEN] Match-Based Coupling is chosen for both on a page of the second mapping
+        RecordActions.Refresh(Customer[1].RecordId(), Database::"CRM Contact");
+        RecordActions.MatchBasedCoupling(SelectedRecordRef);
+
+        // [THEN] A coupling job of a copy of the second mapping is queued, and nothing is coupled until it runs
+        AssertJobQueuedForMapping(Codeunit::"Int. Coupling Job Runner");
+        Assert.IsFalse(CRMIntegrationRecord.FindByRecordID(Customer[1].RecordId()), 'Nothing may be coupled until the job runs.');
+
+        // [WHEN] The queued job runs
+        TestLibrary.RunQueuedJob(Codeunit::"Int. Coupling Job Runner");
+
+        // [THEN] Each customer is coupled to its contact through the second mapping
+        for i := 1 to 2 do begin
+            Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(Customer[i].RecordId()), 'The customer must be coupled. Jobs: ' + TestLibrary.DescribeJobs());
+            Assert.AreEqual(CRMContact[i].ContactId, CRMIntegrationRecord."CRM ID", 'Coupled Dataverse record');
+            Assert.AreEqual(ContactMappingTok, CRMIntegrationRecord."DVI Mapping Name", 'Mapping on the coupling');
+        end;
+    end;
+
     [ModalPageHandler]
     procedure CouplingCriteriaModalPageHandler(var MatchBasedCouplingCriteria: TestPage "Match Based Coupling Criteria")
     begin
@@ -203,6 +287,30 @@ codeunit 84040 "DVI Map. Coupling Int. Tests"
         TestData.CreateCustomer(CustomerNo, Customer);
         Customer.Name := CustomerName;
         Customer.Modify(false);
+    end;
+
+    local procedure SelectCustomers(var Customer: array[2] of Record Customer; var SelectedRecordRef: RecordRef)
+    var
+        SelectedCustomer: Record Customer;
+    begin
+        SelectedCustomer.SetFilter("No.", SelectionFilterTok, Customer[1]."No.", Customer[2]."No.");
+        SelectedRecordRef.GetTable(SelectedCustomer);
+    end;
+
+    local procedure AssertJobQueuedForMapping(JobRunnerId: Integer)
+    var
+        JobQueueEntry: Record "Job Queue Entry";
+        IntegrationTableMapping: Record "Integration Table Mapping";
+        Found: Boolean;
+    begin
+        JobQueueEntry.SetRange("Object Type to Run", JobQueueEntry."Object Type to Run"::Codeunit);
+        JobQueueEntry.SetRange("Object ID to Run", JobRunnerId);
+        if JobQueueEntry.FindSet() then
+            repeat
+                if IntegrationTableMapping.Get(JobQueueEntry."Record ID to Process") then
+                    Found := Found or (IntegrationTableMapping."Parent Name" = ContactMappingTok);
+            until JobQueueEntry.Next() = 0;
+        Assert.IsTrue(Found, 'A job of a copy of the second mapping must be queued.');
     end;
 
     local procedure CreateContact(LastName: Text[100]; var CRMContact: Record "CRM Contact")

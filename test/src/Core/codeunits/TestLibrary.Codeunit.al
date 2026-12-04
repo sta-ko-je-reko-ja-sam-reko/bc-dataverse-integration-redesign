@@ -140,18 +140,27 @@ codeunit 84000 "DVI Test Library"
     /// Runs the synchronization the last action queued, in this session, as the job queue would run it.
     /// </summary>
     internal procedure RunQueuedSynchronization()
+    begin
+        RunQueuedJob(Codeunit::"Integration Synch. Job Runner");
+    end;
+
+    /// <summary>
+    /// Runs the newest queued job of a job runner, as the job queue would, in this session.
+    /// </summary>
+    /// <param name="JobRunnerId">The codeunit the job runs, for example Int. Coupling Job Runner.</param>
+    internal procedure RunQueuedJob(JobRunnerId: Integer)
     var
         JobQueueEntry: Record "Job Queue Entry";
         LastJobQueueEntry: Record "Job Queue Entry";
     begin
         JobQueueEntry.SetRange("Object Type to Run", JobQueueEntry."Object Type to Run"::Codeunit);
-        JobQueueEntry.SetRange("Object ID to Run", Codeunit::"Integration Synch. Job Runner");
+        JobQueueEntry.SetRange("Object ID to Run", JobRunnerId);
         JobQueueEntry.FindSet();
         repeat
             if JobQueueEntry.SystemCreatedAt >= LastJobQueueEntry.SystemCreatedAt then
                 LastJobQueueEntry := JobQueueEntry;
         until JobQueueEntry.Next() = 0;
-        Codeunit.Run(Codeunit::"Integration Synch. Job Runner", LastJobQueueEntry);
+        Codeunit.Run(JobRunnerId, LastJobQueueEntry);
         UseTestDataverseConnection();
     end;
 
