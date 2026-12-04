@@ -16,6 +16,7 @@
 | `FEAT-DVI-006-FieldService/` | Field Service master data, project journal lines, service orders, field values, reset and pages |
 | `FEAT-DVI-007-MicrosoftDefects/` | Every Microsoft defect found in the analysis, with the test or test case that proves the redesign avoids it |
 | `FEAT-DVI-008-MultiCompany/` | Shared records keep their owning company; contacts of shared accounts; the Field Service reset keeps the setting |
+| `FEAT-DVI-009-DefaultSetup/` | The app's own *Use Default Synchronization Setup* for Dataverse and Dynamics 365 Sales, all mappings or the selected ones |
 | `FEAT-DVI-<n>-<Title>/` | One folder per feature: technical documentation, test plans, getting started |
 
 The app supports English only (`supportedLocales` en-US), so each feature has an English getting-started guide and no

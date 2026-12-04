@@ -312,8 +312,10 @@ when a record is not coupled and its table has several mappings.
   such as `SynchRecordsToIntegrationTable` directly (only from within Microsoft's own subscribers, per the analysis)
   is not intercepted. On a switched mapping those subscribers do not run, so these calls should not happen; FEAT-DVI-001
   verifies this for *Synchronize now*, *Couple* and *Create in Dataverse* on the card pages.
-- **Upgrade risk is confined to three publishers.** The app depends on the three `OnBeforeRun` events and on the
-  shape of Microsoft's tables, not on the internals of the engine.
+- **Upgrade risk is confined to a few publishers.** The app depends on the three `OnBeforeRun` events, the two
+  `OnBeforeResetConfiguration` events of `CDS Setup Defaults` and `CRM Setup Defaults` (FEAT-DVI-009) and on the
+  shape of Microsoft's tables, not on the internals of the engine. The ported resets are compared with Microsoft's
+  at each upgrade.
 
 ## 6. Delivery plan
 
@@ -330,6 +332,7 @@ Each feature is a `FEAT-DVI-<n>` folder under `app/docs/` and ships as its own p
 | FEAT-DVI-006 Field Service | Handlers for bookable resources, customer assets, warehouses, work order types, project tasks, project journal lines (posting as a completion step), service orders with incidents and lines; `DVI FS Value Converter`; `DVI IChangeDetection`, `DVI ILocalRecordView`; this app's Field Service reset; page extensions for the resource, service item, location, service order type, project task and service order pages | 80800–81199 |
 | FEAT-DVI-007 Microsoft defects | Each defect in `analysis/` gets a test, or a case of an integration test plan, proving the redesigned implementation does not have it (`DVI Microsoft Defect Tests`, 84022) | per module |
 | FEAT-DVI-008 Multi-company synchronization | A shared Dataverse record keeps the company that owns it on mappings with *Multi-Company Synchronization Enabled*; contacts follow their account whichever company owns them; the Field Service reset keeps the setting | 80200–80399 |
+| FEAT-DVI-009 Default synchronization setup | This app's Dataverse and Dynamics 365 Sales resets in place of Microsoft's (through `OnBeforeResetConfiguration`), keeping the user's field mappings and multi-company synchronization; reset of selected mappings on *Integration Table Mappings* | 80200–80399, 80400–80799 |
 
 ## 7. Decisions
 
@@ -341,5 +344,7 @@ Taken by the owner on 2026-10-04:
 3. **Option mappings** (`Int. Option Synch. Invoke`, reached through the same `OnBeforeRun`) are part of FEAT-DVI-001.
 4. **Resetting mappings is owned by this app**: its *Use Default Synchronization Setup* re-creates the default
    mappings with this app's handlers, including the Field Service ones; it does not rely on `FS Setup Defaults`.
+   Since FEAT-DVI-009 this also holds for the Dataverse and Dynamics 365 Sales resets, which the app takes over from
+   `CDS Setup Defaults` and `CRM Setup Defaults`.
 5. **Multi-company synch** (`Multi Company Synch. Enabled`) follows after FEAT-DVI-004 (CDS); delivered as
    FEAT-DVI-008.
