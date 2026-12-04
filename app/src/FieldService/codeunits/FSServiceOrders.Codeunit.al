@@ -415,12 +415,13 @@ codeunit 80833 "DVI FS Service Orders"
     /// <summary>
     /// Writes the Business Central company to a new Field Service record.
     /// </summary>
+    /// <param name="Context">The synchronization context.</param>
     /// <param name="FSRecordRef">The new Field Service record.</param>
-    internal procedure SetCompanyId(var FSRecordRef: RecordRef)
+    internal procedure SetCompanyId(var Context: Codeunit "DVI Sync Context"; var FSRecordRef: RecordRef)
     var
         CDSCompany: Codeunit "DVI CDS Company";
     begin
-        CDSCompany.SetCompanyId(FSRecordRef);
+        CDSCompany.SetCompanyId(Context, FSRecordRef);
     end;
 
     /// <summary>

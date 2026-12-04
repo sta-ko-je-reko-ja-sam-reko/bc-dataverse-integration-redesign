@@ -96,7 +96,7 @@ codeunit 80816 "DVI Work Order Handler" implements "DVI IRecordSync", "DVI IReco
         if LocalRecordRef.Number() <> Database::"Service Header" then
             exit;
         FSServiceOrders.CheckLinesAssigned(LocalRecordRef);
-        FSRecords.StampCompanyOnSource(IntegrationRecordRef);
+        FSRecords.StampCompanyOnSource(Context, IntegrationRecordRef);
     end;
 
     procedure BeforeUncouple(var Context: Codeunit "DVI Sync Context"; var LocalRecordRef: RecordRef; var IntegrationRecordRef: RecordRef)
@@ -130,7 +130,7 @@ codeunit 80816 "DVI Work Order Handler" implements "DVI IRecordSync", "DVI IReco
         if not Context.IsToIntegrationTable() then
             exit;
         FSServiceOrders.CheckLinesAssigned(SourceRecordRef);
-        FSServiceOrders.SetCompanyId(DestinationRecordRef);
+        FSServiceOrders.SetCompanyId(Context, DestinationRecordRef);
     end;
 
     local procedure QueueLines(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)

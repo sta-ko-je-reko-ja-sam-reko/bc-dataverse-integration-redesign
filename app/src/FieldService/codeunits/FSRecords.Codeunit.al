@@ -13,16 +13,18 @@ codeunit 80830 "DVI FS Records"
     /// <summary>
     /// Writes the Business Central company to a Field Service record that was just created in Business Central from it.
     /// </summary>
+    /// <param name="Context">The synchronization context; on a multi-company mapping another company's record keeps its company.</param>
     /// <param name="FSRecordRef">The Field Service record.</param>
-    internal procedure StampCompanyOnSource(var FSRecordRef: RecordRef)
+    internal procedure StampCompanyOnSource(var Context: Codeunit "DVI Sync Context"; var FSRecordRef: RecordRef)
     var
         CDSIntegrationMgt: Codeunit "CDS Integration Mgt.";
         CDSCompany: Codeunit "DVI CDS Company";
     begin
         if CDSIntegrationMgt.CheckCompanyId(FSRecordRef) then
             exit;
-        CDSCompany.SetCompanyId(FSRecordRef);
-        FSRecordRef.Modify();
+        CDSCompany.SetCompanyId(Context, FSRecordRef);
+        if CDSIntegrationMgt.CheckCompanyId(FSRecordRef) then
+            FSRecordRef.Modify();
     end;
 
     /// <summary>

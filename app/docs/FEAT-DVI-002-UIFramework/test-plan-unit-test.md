@@ -38,4 +38,4 @@
 ## TEST-10 — A link handled by another app is left alone
 **Automation:** `DVI Redirect Tests.LinkHandledByAnotherAppIsLeftAlone`
 
-**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-03 (`tools\test.ps1 -FromHost`, 137 of 137 tests in the test app).
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 148 of 148 tests in the test app).

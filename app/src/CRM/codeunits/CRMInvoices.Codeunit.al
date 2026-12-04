@@ -136,7 +136,7 @@ codeunit 80415 "DVI CRM Invoices"
             CRMInvoiceRecordRef.GetTable(CRMInvoice);
             if CRMSalesorder.OwnerIdType = CRMSalesorder.OwnerIdType::systemuser then
                 CDSIntegrationMgt.SetOwningUser(CRMInvoiceRecordRef, CRMSalesorder.OwnerId, true);
-            CDSCompany.SetCompanyId(CRMInvoiceRecordRef);
+            CDSCompany.SetCompanyId(Context, CRMInvoiceRecordRef);
             exit;
         end;
         CRMInvoice.Name := SalesInvoiceHeader."No.";
@@ -144,7 +144,7 @@ codeunit 80415 "DVI CRM Invoices"
         CRMInvoice.CustomerIdType := CRMInvoice.CustomerIdType::account;
         CRMInvoice.PriceLevelId := FindPriceLevel(SalesInvoiceHeader);
         CRMInvoiceRecordRef.GetTable(CRMInvoice);
-        CDSCompany.SetCompanyId(CRMInvoiceRecordRef);
+        CDSCompany.SetCompanyId(Context, CRMInvoiceRecordRef);
         SetOwningTeamInTeamModel(CRMInvoiceRecordRef);
     end;
 
