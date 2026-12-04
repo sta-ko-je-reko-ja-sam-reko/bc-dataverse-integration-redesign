@@ -13,10 +13,18 @@ Tools
 - couplings: which Business Central record (localRecord, localSystemId, tableId) is coupled to which Dataverse record
   (dataverseId), with the result of the last synchronization in each direction and whether the coupling is skipped.
   Actions: synchronizeToDataverse, synchronizeFromDataverse (queue a job for this one record), restore.
+- recordCouplings: the couplings of one Business Central record, found by its number. Filter on localRecord as the
+  errors show it (localRecord eq 'Customer: 10000', localRecord eq 'Sales Header: Order,101005') or on tableId and
+  recordNo, the key values separated by commas (tableId eq 18 and recordNo eq '10000'). It says whether the record is
+  coupled, to which Dataverse record or option value, through which mapping (also when it is not coupled), whether it
+  is skipped and the last results. couplingId is the id of the row on couplings, where the actions are.
+- optionCouplings: which payment terms (tableId 3), shipment methods (10) and shipping agents (291) are coupled to
+  which Dataverse option value.
 - fieldConverters: the value converter of each field mapping, for wrong values after a synchronization.
 
 How to work
-- Start from the user's question: read the latest errors and jobs, then the mapping and couplings involved. Filter
+- Start from the user's question: read the latest errors and jobs, then the mapping and couplings involved. When the
+  user names a record ("customer 10000"), start with recordCouplings. Filter
   (for example skipped eq true, tableId eq 18, mappingName eq 'CUSTOMER') and page through results; do not read whole
   tables.
 - Explain the cause in the user's words before you change anything, and ask before every action.

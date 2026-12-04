@@ -90,11 +90,10 @@ change. The configuration's description points to them.
 
 ## Known Limitations
 
-- Finding the coupling of one record needs its system ID (`localSystemId`) or a filter on `tableId`; `localRecord`
-  is computed and cannot be filtered. An agent with Microsoft's standard APIs in its configuration can read the
-  system ID of a customer or item there.
-- Option mappings (payment terms, shipment methods, shipping agents) have their own couplings, which these tools do
-  not show.
+- `localRecord` on `couplings` is computed and cannot be filtered; since FEAT-DVI-013 `recordCouplings` finds the
+  coupling of one record by its number or as the errors show it.
+- Option mappings (payment terms, shipment methods, shipping agents) have their own couplings; since FEAT-DVI-013
+  `optionCouplings` shows them.
 - The errors of a bound action are plain messages, as elsewhere in the app.
 - The administrator needs the *MCP - Admin* permission set to create the configuration; the agent works with the
   permissions of the user it signs in as, who needs *DVI Full*.
