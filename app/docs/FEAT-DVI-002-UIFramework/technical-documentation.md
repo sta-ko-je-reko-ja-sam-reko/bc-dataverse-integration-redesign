@@ -102,15 +102,13 @@ interface, bind each action's `Visible` (never the group's) to booleans filled f
 
 ## Known Limitations
 
-- Only Customer Card and Customer List adopt the framework here, as the pilot. The other pages from
-  `analysis/ui-and-entry-points.md` §A are adopted by the module features that own their table pairs
-  (FEAT-DVI-004 CDS, FEAT-DVI-005 CRM, FEAT-DVI-006 Field Service).
-- *Update Account Statistics* stays Microsoft's until FEAT-DVI-005 adds its interface.
+- This feature adopts the framework on Customer Card and Customer List, as the pilot; the other pages from
+  `analysis/ui-and-entry-points.md` §A are adopted by FEAT-DVI-004 (CDS), FEAT-DVI-005a/b (Sales) and FEAT-DVI-006
+  (Field Service), and *Update Account Statistics* by FEAT-DVI-005a.
 - *Set Up Coupling*, *Match-Based Coupling*, *Delete Coupling* and *Create in Dataverse* still call Microsoft's
   procedures, which resolve the mapping by table; on a table with several mappings they may pick another mapping
-  than the one the page shows. Mapping-aware replacements come with the module features that need them.
+  than the one the page shows (planned as FEAT-DVI-011).
 - The coupling dialog lookups (`OnLookupCRMTables`), setup-page *Synchronize Now* (`OnSynchronizeNow`) and the
   error-list navigation keep Microsoft's behaviour: they already route through the takeover or need no change.
-- Picking a record through a `RecordRef` passed to `Page.RunModal` compiles; it is verified on the container as part
-  of the integration test plan.
-- Verified by compilation and unit tests only.
+- Verified by compilation, unit tests and integration tests against a simulated Dataverse (see the integration test
+  plan); not yet against a real Dataverse environment.

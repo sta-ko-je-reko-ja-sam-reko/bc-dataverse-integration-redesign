@@ -111,4 +111,5 @@ test/src/Core/codeunits/     CRMHandlerTests, SyncContextTests
 - Microsoft runs `SyncDocumentOptionSets` when the connection is set up; here it is a public procedure of
   `DVI Sales Option Handler` and is not called automatically yet.
 - The account statistics FactBox reads Dataverse directly and is unchanged.
-- Verified by compilation and unit tests only.
+- Verified by compilation, unit tests and integration tests against a simulated Dataverse (see the integration test
+  plan); not yet against a real Dataverse environment.

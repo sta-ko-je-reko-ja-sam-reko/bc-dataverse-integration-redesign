@@ -168,21 +168,19 @@ Extension points for dependent apps: an `enumextension` of **DVI Sync Handler** 
 
 ## Known Limitations
 
-- **Do not switch production mappings yet.** This feature ships only the *Generic* handler: it transfers the field
-  mappings but has none of the table-pair behaviour that Microsoft's CDS, CRM and Field Service subscribers add
-  (company ID and owner on Dataverse records, primary contacts, sales document lines, Field Service consumption…).
-  Those handlers come with FEAT-DVI-004 to 006.
-- Field values are transferred directly; Microsoft's value conversions in `OnTransferFieldData` (owner, coupled
-  primary keys, currency, unit groups) come back as value converters in FEAT-DVI-003.
+- The *Generic* handler of this feature transfers the field mappings only. The table-pair behaviour of Microsoft's
+  CDS, CRM and Field Service subscribers (company ID and owner on Dataverse records, primary contacts, sales document
+  lines, Field Service consumption…) is in the handlers of FEAT-DVI-004 to 006, and Microsoft's value conversions in
+  `OnTransferFieldData` are the value converters of FEAT-DVI-003. A mapping without a handler of its own uses
+  *Generic*.
 - The assignments survive *Use Default Synchronization Setup* because they are kept by mapping name. The app-owned
   re-creation of the mappings is part of FEAT-DVI-006 (Field Service) and FEAT-DVI-009 (Dataverse and Dynamics 365
   Sales).
 - Records of option mappings whose last synchronization to Dataverse failed are retried only when they change
   again.
-- Multi-company synchronization is FEAT-DVI-008.
 - Microsoft's non-engine subscribers (posting, deletes, setup) keep running; an extension cannot unbind them.
-- Verified by compilation and unit tests only; the integration test plan is run manually against a Dataverse
-  environment.
+- Verified by compilation, unit tests and integration tests against a simulated Dataverse (see the integration test
+  plan); not yet against a real Dataverse environment.
 
 ### Microsoft behaviour corrected while porting
 

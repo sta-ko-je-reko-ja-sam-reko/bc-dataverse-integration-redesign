@@ -111,7 +111,8 @@ test/src/Core/codeunits/  ValueConverterTests
   minutes, quantities) are converters of FEAT-DVI-005 and FEAT-DVI-006.
 - Converters are assigned only to field mappings without one; a field mapping added later gets its converter the
   next time the mapping is switched, or by hand on *Integration Field Converters*.
-- Verified by compilation and unit tests only.
+- Verified by compilation, unit tests and integration tests against a simulated Dataverse (see the integration test
+  plan); not yet against a real Dataverse environment.
 
 ### Microsoft behaviour corrected
 

@@ -115,4 +115,5 @@ test/src/Core/codeunits/          FieldServiceTests
   multi-company filter for journal line mappings.
 - `OnSetUpNewLineOnNewLine` (Field Service's only runtime publisher) is not raised; a partner replaces the journal line
   setup with its own handler value.
-- Verified by compilation and unit tests only.
+- Verified by compilation, unit tests and integration tests against a simulated Dataverse (see the integration test
+  plan); not yet against a real Dataverse environment.
