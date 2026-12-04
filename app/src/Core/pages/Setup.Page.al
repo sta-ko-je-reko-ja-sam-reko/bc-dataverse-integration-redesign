@@ -25,6 +25,24 @@ page 80000 "DVI Setup"
         }
     }
 
+    actions
+    {
+        area(Processing)
+        {
+            action(CreateMCPConfiguration)
+            {
+                Caption = 'Create MCP Troubleshooting Configuration';
+                Image = Setup;
+                ToolTip = 'Create or update the MCP server configuration that lets an AI agent, such as GitHub Copilot or Claude, read the Dataverse synchronization log, errors, couplings and mappings, and fix them. Running it again adds what is missing.';
+
+                trigger OnAction()
+                begin
+                    CreateTroubleshootingConfiguration();
+                end;
+            }
+        }
+    }
+
     trigger OnOpenPage()
     begin
         Rec.Reset();
@@ -46,4 +64,12 @@ page 80000 "DVI Setup"
 
     var
         EnabledOnOpen: Boolean;
+        MCPConfigurationCreatedMsg: Label 'The MCP server configuration %1 is ready. Open Model Context Protocol (MCP) Server Configurations to connect it to an agent, and give the agent the app''s troubleshooting instructions.', Comment = '%1 = name of the configuration';
+
+    local procedure CreateTroubleshootingConfiguration()
+    var
+        MCPSetup: Codeunit "DVI MCP Setup";
+    begin
+        Message(MCPConfigurationCreatedMsg, MCPSetup.CreateTroubleshootingConfiguration());
+    end;
 }
