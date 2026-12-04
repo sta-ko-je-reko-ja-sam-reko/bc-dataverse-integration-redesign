@@ -40,6 +40,8 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         NoteTextTok: Label 'Deliver to the back door.', Locked = true;
         RoundingTok: Label 'Rounding', Locked = true;
         UnitGroupNameTok: Label 'NAV %1', Locked = true, Comment = '%1 = unit of measure code';
+        ChangedShipToCityTok: Label 'Changed in Business Central', Locked = true;
+        ContactLastNameTok: Label 'Contact of the account', Locked = true;
 
     [Test]
     procedure NewSalesOrderBecomesASubmittedDataverseOrderWithItsLines()
@@ -605,6 +607,114 @@ codeunit 84031 "DVI CRM Sales Docs Int. Tests"
         SalesOrderList.GoToRecord(SalesHeader);
         Assert.IsTrue(SalesOrderList.CRMGoToSalesOrderListInNAV.Visible(), SalesOrderList.Caption());
         SalesOrderList.Close();
+    end;
+
+    [Test]
+    procedure DataverseOrderOfAContactIsForTheCustomerOfItsParentAccount()
+    var
+        Customer: Record Customer;
+        CRMAccount: Record "CRM Account";
+        CRMContact: Record "CRM Contact";
+        Item: Record Item;
+        CRMProduct: Record "CRM Product";
+        SalesHeader: Record "Sales Header";
+        CRMSalesorder: Record "CRM Salesorder";
+        CRMSalesorderdetail: Record "CRM Salesorderdetail";
+        OrderMapping: Record "Integration Table Mapping";
+        CompanyId: Guid;
+    begin
+        // [GIVEN] A submitted Dataverse order whose customer is a contact of an account coupled to a customer
+        Initialize(true);
+        CompanyId := TestData.CreateDataverseCompany();
+        CreateSalesOrderMappings(OrderMapping);
+        TestData.CreateCoupledPostingCustomer(Customer, CRMAccount);
+        CreateCoupledItem(Item, CRMProduct);
+        CreateContactOfAccount(CRMAccount, CRMContact);
+        CreateDataverseOrder(CRMAccount, CompanyId, 'DVISO12', CRMSalesorder);
+        SetContactAsCustomer(CRMContact, CRMSalesorder);
+        AddDataverseLine(CRMSalesorder, CRMProduct, 1, 10, CRMSalesorderdetail);
+        LimitToOrder(OrderMapping, '', CRMSalesorder.OrderNumber, CRMSalesorder.SalesOrderId);
+
+        // [WHEN] The sales order mapping runs
+        TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", OrderMapping);
+
+        // [THEN] The sales order is for the customer coupled to the contact's parent account
+        FindCoupledOrder(CRMSalesorder.SalesOrderId, SalesHeader);
+        Assert.AreEqual(Customer."No.", SalesHeader."Sell-to Customer No.", 'Customer of the order');
+
+        // [WHEN] The order changes in Business Central and the mapping runs again
+        SalesHeader."Ship-to City" := ChangedShipToCityTok;
+        SalesHeader.Modify(true);
+        LimitToOrder(OrderMapping, SalesHeader."No.", '', CRMSalesorder.SalesOrderId);
+        TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", OrderMapping);
+
+        // [THEN] The Dataverse order gets the change and keeps the contact as its customer
+        CRMSalesorder.Get(CRMSalesorder.SalesOrderId);
+        Assert.AreEqual(ChangedShipToCityTok, CRMSalesorder.ShipTo_City, 'Ship-to city in Dataverse. ' + JobErrors());
+        Assert.AreEqual(CRMContact.ContactId, CRMSalesorder.CustomerId, 'Customer of the Dataverse order');
+        Assert.AreEqual(CRMSalesorder.CustomerIdType::contact, CRMSalesorder.CustomerIdType, 'Customer type of the Dataverse order');
+    end;
+
+    [Test]
+    procedure PostedInvoiceOfAContactsOrderKeepsTheContact()
+    var
+        Customer: Record Customer;
+        CRMAccount: Record "CRM Account";
+        CRMContact: Record "CRM Contact";
+        Item: Record Item;
+        CRMProduct: Record "CRM Product";
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+        SalesInvoiceHeader: Record "Sales Invoice Header";
+        CRMSalesorder: Record "CRM Salesorder";
+        CRMInvoice: Record "CRM Invoice";
+        CRMIntegrationRecord: Record "CRM Integration Record";
+        OrderMapping: Record "Integration Table Mapping";
+        InvoiceMapping: Record "Integration Table Mapping";
+        CompanyId: Guid;
+    begin
+        // [GIVEN] A sales order from a Dataverse order whose customer is a contact of the customer's account, shipped and invoiced
+        Initialize(true);
+        CompanyId := TestData.CreateDataverseCompany();
+        CreateSalesOrderMappings(OrderMapping);
+        CreateInvoiceMappings(InvoiceMapping);
+        TestData.CreateCoupledPostingCustomer(Customer, CRMAccount);
+        CreateCoupledItem(Item, CRMProduct);
+        CreateContactOfAccount(CRMAccount, CRMContact);
+        CreateDataverseOrder(CRMAccount, CompanyId, 'DVISO13', CRMSalesorder);
+        SetContactAsCustomer(CRMContact, CRMSalesorder);
+        CreateOrder(Customer, SalesHeader);
+        SalesHeader."Your Reference" := CopyStr(CRMSalesorder.OrderNumber, 1, MaxStrLen(SalesHeader."Your Reference"));
+        SalesHeader.Modify(false);
+        AddItemLine(SalesHeader, Item, 1, SalesLine);
+        TestData.Couple(SalesHeader.RecordId(), CRMSalesorder.SalesOrderId, CRMSalesorder.ModifiedOn, SalesOrderMappingTok);
+        SalesInvoiceHeader.Get(LibrarySales.PostSalesDocument(SalesHeader, true, true));
+        LimitToInvoice(InvoiceMapping, SalesInvoiceHeader."No.");
+
+        // [WHEN] The posted sales invoice mapping runs
+        TestLibrary.RunMapping(Codeunit::"CRM Integration Table Synch.", InvoiceMapping);
+
+        // [THEN] The Dataverse invoice has the order's contact as its customer
+        Assert.IsTrue(CRMIntegrationRecord.FindByRecordID(SalesInvoiceHeader.RecordId()), 'The posted invoice must be coupled. ' + JobErrors());
+        CRMInvoice.Get(CRMIntegrationRecord."CRM ID");
+        Assert.AreEqual(CRMContact.ContactId, CRMInvoice.CustomerId, 'Customer of the invoice');
+        Assert.AreEqual(CRMInvoice.CustomerIdType::contact, CRMInvoice.CustomerIdType, 'Customer type of the invoice');
+    end;
+
+    local procedure CreateContactOfAccount(CRMAccount: Record "CRM Account"; var CRMContact: Record "CRM Contact")
+    begin
+        Clear(CRMContact);
+        CRMContact.LastName := ContactLastNameTok;
+        CRMContact.ParentCustomerId := CRMAccount.AccountId;
+        CRMContact.ParentCustomerIdType := CRMContact.ParentCustomerIdType::account;
+        CRMContact.Insert(false);
+    end;
+
+    local procedure SetContactAsCustomer(CRMContact: Record "CRM Contact"; var CRMSalesorder: Record "CRM Salesorder")
+    begin
+        CRMSalesorder.CustomerId := CRMContact.ContactId;
+        CRMSalesorder.CustomerIdType := CRMSalesorder.CustomerIdType::contact;
+        CRMSalesorder.Modify(false);
     end;
 
     local procedure Initialize(Bidirectional: Boolean)

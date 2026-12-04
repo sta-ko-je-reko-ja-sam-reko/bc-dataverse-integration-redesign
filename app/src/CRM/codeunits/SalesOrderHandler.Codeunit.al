@@ -44,8 +44,12 @@ codeunit 80407 "DVI Sales Order Handler" implements "DVI IRecordSync", "DVI IRec
     end;
 
     procedure AfterTransferFields(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef; var AdditionalFieldsModified: Boolean)
+    var
+        CRMSalesOrders: Codeunit "DVI CRM Sales Orders";
     begin
         AdditionalFieldsModified := false;
+        if Context.IsToIntegrationTable() then
+            CRMSalesOrders.KeepContactCustomer(DestinationRecordRef);
     end;
 
     procedure BeforeInsert(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)

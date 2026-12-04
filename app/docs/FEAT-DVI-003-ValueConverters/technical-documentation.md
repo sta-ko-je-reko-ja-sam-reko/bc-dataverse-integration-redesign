@@ -29,6 +29,8 @@ of a switched mapping has exactly one converter, chosen and stored explicitly.
 | Currency | 30 | the source field relates to Currency or Transaction Currency | Local currency ↔ the Dataverse base currency's transaction currency; then as Coupled record key |
 | Unit of measure | 40 | base unit of measure of items, resources, price list lines; product default unit; unit groups | Unit and unit-group conversions when unit-group mapping is on; otherwise as Coupled record key |
 | Option value | 50 | an option field paired with a field related to a table that has an option mapping | Table code ↔ Dataverse option value |
+| Write-in product | 55 | Sales Line *No.* ↔ order line *ProductId* (FEAT-DVI-005b) | The write-in product ↔ no product; other lines as their coupled item or resource |
+| Order customer | 57 | Sales Header *Sell-to Customer No.* ↔ the Dataverse order's *CustomerId* (FEAT-DVI-012) | A contact customer → the customer of its parent account; otherwise as Coupled record key |
 | Coupled record key | 60 | both fields relate to tables that a Dataverse mapping couples; a Dataverse ID whose relation depends on another field (the customer of an order or invoice: an account or a contact) is matched by the table of the Business Central field | Business Central key ↔ the coupled Dataverse ID; honours *Clear Value on Failed Sync*; errors when the related record is not coupled. When another converter hands over a field whose related tables have no mapping, a blank value stays blank and any other value leaves the destination unchanged |
 
 The more specific converters have lower ordinals, so they are chosen before *Coupled record key*, which is the order

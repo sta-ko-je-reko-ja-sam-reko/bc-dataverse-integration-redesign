@@ -103,7 +103,8 @@ test/src/Core/codeunits/      SalesDocumentTests
   the Dataverse order list, `CRM Sales Order to Sales Order`) is not engine code and is unchanged.
 - Microsoft's subscribers that delete or archive a sales order's coupling when the order is posted or deleted are not
   engine events; they stay active.
-- An order or invoice whose Dataverse customer is a contact is not supported: the customer field must be an account
-  coupled to a customer. Microsoft looks up the contact's parent account instead.
+- A Dataverse order whose customer is a contact failed here as in Microsoft's synchronization; since FEAT-DVI-012 it
+  becomes an order of the customer coupled to the contact's parent account, and keeps the contact. The posted invoice
+  of such an order already kept the contact, as Microsoft's does.
 - Verified by compilation, unit tests and integration tests against a simulated Dataverse (see the integration test
   plan); not yet against a real Dataverse environment.
