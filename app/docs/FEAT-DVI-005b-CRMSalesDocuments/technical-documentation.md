@@ -106,4 +106,4 @@ test/src/Core/codeunits/      SalesDocumentTests
 - An order or invoice whose Dataverse customer is a contact is not supported: the customer field must be an account
   coupled to a customer. Microsoft looks up the contact's parent account instead.
 - Verified by compilation, unit tests and integration tests against a simulated Dataverse (see the integration test
-  plan); not yet against a Dynamics 365 Sales environment.
+  plan); not yet against a real Dataverse environment.
