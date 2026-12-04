@@ -54,4 +54,4 @@ same filter as Microsoft's validation without its dialogs.
 
 **Automation:** manual — needs a Dataverse environment and two companies.
 
-**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 151 of 151 tests in the test app).
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 158 of 158 tests in the test app).

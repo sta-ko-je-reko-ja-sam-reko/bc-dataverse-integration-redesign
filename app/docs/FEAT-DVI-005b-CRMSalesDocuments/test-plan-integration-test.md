@@ -91,4 +91,4 @@ synchronization; the comparison with the standard one is the job of the FEAT-DVI
 
 **Automation:** `DVI CRM Sales Docs Int. Tests.InvoiceForACustomerOfACoupledOnlyMappingAsksToCoupleIt`
 
-**Status:** ✅ Pass. Every case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 151 of 151 tests in the test app).
+**Status:** ✅ Pass. Every case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 158 of 158 tests in the test app).
