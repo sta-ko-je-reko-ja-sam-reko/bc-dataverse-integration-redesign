@@ -21,6 +21,7 @@
 | `FEAT-DVI-011-MappingAwareCoupling/` | *Set Up Coupling*, *Match-Based Coupling*, *Delete Coupling* and *Create in Dataverse* on the page's mapping |
 | `FEAT-DVI-012-ContactCustomerOrders/` | Dataverse orders whose customer is a contact: the customer of its parent account, keeping the contact |
 | `FEAT-DVI-013-MCPCouplingLookups/` | MCP tools that find a record's coupling by its number, and the couplings of option mappings |
+| `FEAT-DVI-014-BackgroundCoupling/` | Delete Coupling and Match-Based Coupling of several selected records as a background job |
 | `FEAT-DVI-<n>-<Title>/` | One folder per feature: technical documentation, test plans, getting started |
 
 The app supports English only (`supportedLocales` en-US), so each feature has an English getting-started guide and no

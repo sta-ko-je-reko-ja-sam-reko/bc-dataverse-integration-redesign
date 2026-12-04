@@ -337,6 +337,7 @@ Each feature is a `FEAT-DVI-<n>` folder under `app/docs/` and ships as its own p
 | FEAT-DVI-011 Mapping-aware coupling | The record actions *Set Up Coupling*, *Match-Based Coupling*, *Delete Coupling* and *Create in Dataverse* work on the page's mapping, not the first mapping of the table | 80000–80199 |
 | FEAT-DVI-012 Dataverse orders of contacts | A Dataverse order whose customer is a contact becomes an order of the customer coupled to the contact's parent account and keeps the contact in Dataverse (`DVI Order Customer Converter`) | 80400–80799 |
 | FEAT-DVI-013 MCP coupling lookups | Troubleshooting tools that find a record's coupling by its number or as errors show it, and list the couplings of option mappings | 80000–80199 |
+| FEAT-DVI-014 Background coupling of selections | *Delete Coupling* and *Match-Based Coupling* of several selected records queue Microsoft's coupling and uncoupling job runners on a copy of the page's mapping | 80000–80199 |
 
 ## 7. Decisions
 

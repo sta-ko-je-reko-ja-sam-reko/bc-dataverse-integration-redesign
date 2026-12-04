@@ -3,6 +3,7 @@ namespace DataverseIntegration.Core;
 using Microsoft.Integration.D365Sales;
 using Microsoft.Integration.Dataverse;
 using Microsoft.Integration.SyncEngine;
+using System.Threading;
 
 codeunit 80051 "DVI Mapping Coupling"
 {
@@ -12,6 +13,10 @@ codeunit 80051 "DVI Mapping Coupling"
         RunFailedErr: Label 'The %1 mapping could not finish: %2', Comment = '%1 = mapping name, %2 = the error';
         OtherNameFilterTok: Label '<>%1', Locked = true, Comment = '%1 = mapping name';
         IdSeparatorTok: Label '|', Locked = true;
+        JobQueueCategoryTok: Label 'BCI INTEG', Locked = true;
+        UncoupleJobDescriptionTxt: Label 'Delete the couplings of %1 records through the %2 mapping.', Comment = '%1 = number of records, %2 = mapping name';
+        CoupleJobDescriptionTxt: Label 'Match-based coupling of %1 records through the %2 mapping.', Comment = '%1 = number of records, %2 = mapping name';
+        EnqueueFailedErr: Label 'The job for the %1 mapping could not be queued: %2', Comment = '%1 = mapping name, %2 = the error';
 
     /// <summary>
     /// Returns whether the mapping's table is synchronized by more than one Dataverse mapping, so a dialog that picks the first mapping of the table could pick the wrong one.
@@ -105,6 +110,43 @@ codeunit 80051 "DVI Mapping Coupling"
     end;
 
     /// <summary>
+    /// Queues a background job that removes the couplings of the given records through the mapping's uncoupling codeunit, on a copy of the mapping filtered to them, as Microsoft's uncoupling job does. A mapping without an uncoupling codeunit has its couplings removed at once instead.
+    /// </summary>
+    /// <param name="IntegrationTableMapping">The mapping whose couplings are removed.</param>
+    /// <param name="SystemIds">The system IDs of the Business Central records.</param>
+    /// <returns>True when a job was queued; false when the couplings were removed at once.</returns>
+    internal procedure EnqueueUncouple(IntegrationTableMapping: Record "Integration Table Mapping"; SystemIds: List of [Guid]): Boolean
+    var
+        CopyIntegrationTableMapping: Record "Integration Table Mapping";
+    begin
+        if IntegrationTableMapping."Uncouple Codeunit ID" = 0 then begin
+            RemoveCouplings(IntegrationTableMapping, SystemIds);
+            exit(false);
+        end;
+        CopyIntegrationTableMapping := IntegrationTableMapping;
+        CopyIntegrationTableMapping.SetTableFilter(GetSystemIdView(IntegrationTableMapping."Table ID", SystemIds));
+        CopyIntegrationTableMapping.SetIntegrationTableFilter('');
+        EnqueueOnCopy(CopyIntegrationTableMapping, Codeunit::"Int. Uncouple Job Runner", false, StrSubstNo(UncoupleJobDescriptionTxt, SystemIds.Count(), IntegrationTableMapping.Name));
+        exit(true);
+    end;
+
+    /// <summary>
+    /// Queues a background job that couples the given records to Dataverse records that match on the mapping's coupling criteria, through the mapping's coupling codeunit, on a copy of the mapping filtered to them, as Microsoft's coupling job does.
+    /// </summary>
+    /// <param name="IntegrationTableMapping">The mapping whose criteria are used, with the criteria already set on its field mappings.</param>
+    /// <param name="SystemIds">The system IDs of the Business Central records.</param>
+    internal procedure EnqueueCoupleByMatch(IntegrationTableMapping: Record "Integration Table Mapping"; SystemIds: List of [Guid])
+    var
+        CopyIntegrationTableMapping: Record "Integration Table Mapping";
+    begin
+        IntegrationTableMapping.TestField("Coupling Codeunit ID");
+        CopyIntegrationTableMapping := IntegrationTableMapping;
+        CopyIntegrationTableMapping.CalcFields("Integration Table Filter");
+        CopyIntegrationTableMapping.SetTableFilter(GetSystemIdView(IntegrationTableMapping."Table ID", SystemIds));
+        EnqueueOnCopy(CopyIntegrationTableMapping, Codeunit::"Int. Coupling Job Runner", true, StrSubstNo(CoupleJobDescriptionTxt, SystemIds.Count(), IntegrationTableMapping.Name));
+    end;
+
+    /// <summary>
     /// Couples a Business Central record to a Dataverse record and stamps the coupling with the mapping, so later synchronizations and actions use this mapping.
     /// </summary>
     /// <param name="IntegrationTableMapping">The mapping the coupling belongs to.</param>
@@ -135,6 +177,34 @@ codeunit 80051 "DVI Mapping Coupling"
         end;
         DeleteCopy(CopyIntegrationTableMapping.Name);
         Error(RunFailedErr, MappingName, GetLastErrorText());
+    end;
+
+    local procedure EnqueueOnCopy(var CopyIntegrationTableMapping: Record "Integration Table Mapping"; JobRunnerId: Integer; SynchOnlyCoupledRecords: Boolean; JobDescription: Text)
+    var
+        JobQueueEntry: Record "Job Queue Entry";
+        CRMIntegrationManagement: Codeunit "CRM Integration Management";
+        MappingName: Code[20];
+    begin
+        MappingName := CopyIntegrationTableMapping.Name;
+        CRMIntegrationManagement.AddIntegrationTableMapping(CopyIntegrationTableMapping, SynchOnlyCoupledRecords);
+        Commit();
+        JobQueueEntry.Init();
+        Clear(JobQueueEntry.ID);
+        JobQueueEntry."Earliest Start Date/Time" := CurrentDateTime() + 1000;
+        JobQueueEntry."Object Type to Run" := JobQueueEntry."Object Type to Run"::Codeunit;
+        JobQueueEntry."Object ID to Run" := JobRunnerId;
+        JobQueueEntry."Record ID to Process" := CopyIntegrationTableMapping.RecordId();
+        JobQueueEntry."Run in User Session" := false;
+        JobQueueEntry."Notify On Success" := false;
+        JobQueueEntry."Maximum No. of Attempts to Run" := 2;
+        JobQueueEntry."Rerun Delay (sec.)" := 30;
+        JobQueueEntry."Job Queue Category Code" := JobQueueCategoryTok;
+        JobQueueEntry.Status := JobQueueEntry.Status::Ready;
+        JobQueueEntry.Description := CopyStr(JobDescription, 1, MaxStrLen(JobQueueEntry.Description));
+        if Codeunit.Run(Codeunit::"Job Queue - Enqueue", JobQueueEntry) then
+            exit;
+        DeleteCopy(CopyIntegrationTableMapping.Name);
+        Error(EnqueueFailedErr, MappingName, GetLastErrorText());
     end;
 
     local procedure DeleteCopy(CopyName: Code[20])

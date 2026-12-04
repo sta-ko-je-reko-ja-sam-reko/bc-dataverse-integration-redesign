@@ -49,4 +49,4 @@
 
 **Automation:** `DVI Field Service Tests.ServiceLineNumberIsTheCoupledItemOrResource`
 
-**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 171 of 171 tests in the test app).
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 173 of 173 tests in the test app).

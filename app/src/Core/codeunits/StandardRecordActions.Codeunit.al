@@ -21,6 +21,8 @@ codeunit 80032 "DVI Standard Record Actions" implements "DVI IIntegrationRecordV
         NothingToCreateMsg: Label 'All selected records are already coupled, so there is nothing to create in Dataverse.';
         CreationQueuedMsg: Label 'The creation of %1 records in Dataverse through the %2 mapping has been scheduled. You can follow it in the synchronization log.', Comment = '%1 = number of records, %2 = mapping name';
         SynchronizeNowQst: Label 'The record is coupled. Do you want to synchronize it now?';
+        UncouplingQueuedMsg: Label 'Deleting the couplings of %1 records through the %2 mapping has been scheduled. You can follow it in the synchronization log.', Comment = '%1 = number of records, %2 = mapping name';
+        MatchCouplingQueuedMsg: Label 'Match-based coupling of %1 records through the %2 mapping has been scheduled. You can follow it in the synchronization log.', Comment = '%1 = number of records, %2 = mapping name';
 
     procedure CanOpenIntegrationRecord(var Context: Codeunit "DVI Record Action Context"): Boolean
     begin
@@ -103,7 +105,13 @@ codeunit 80032 "DVI Standard Record Actions" implements "DVI IIntegrationRecordV
             Message(NothingToUncoupleMsg);
             exit;
         end;
-        MappingCoupling.Uncouple(IntegrationTableMapping, SystemIds);
+        if SystemIds.Count() = 1 then
+            MappingCoupling.Uncouple(IntegrationTableMapping, SystemIds)
+        else
+            if MappingCoupling.EnqueueUncouple(IntegrationTableMapping, SystemIds) then begin
+                Message(UncouplingQueuedMsg, SystemIds.Count(), IntegrationTableMapping.Name);
+                exit;
+            end;
         Message(UncoupledMsg, SystemIds.Count(), IntegrationTableMapping.Name);
     end;
 
@@ -135,6 +143,11 @@ codeunit 80032 "DVI Standard Record Actions" implements "DVI IIntegrationRecordV
         if Page.RunModal(Page::"Match Based Coupling Criteria", IntegrationFieldMapping) <> Action::LookupOK then
             exit;
         IntegrationTableMapping.Get(IntegrationTableMapping.Name);
+        if SystemIds.Count() > 1 then begin
+            MappingCoupling.EnqueueCoupleByMatch(IntegrationTableMapping, SystemIds);
+            Message(MatchCouplingQueuedMsg, SystemIds.Count(), IntegrationTableMapping.Name);
+            exit;
+        end;
         MappingCoupling.CoupleByMatch(IntegrationTableMapping, SystemIds);
         Message(MatchCoupledMsg, SystemIds.Count(), IntegrationTableMapping.Name);
     end;

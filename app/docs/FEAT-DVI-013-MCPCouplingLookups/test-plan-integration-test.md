@@ -60,4 +60,4 @@ Covered by FEAT-DVI-010 TEST-01: the configuration now has seven read tools, the
 
 **Automation:** manual — needs an MCP client and a Business Central environment.
 
-**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 171 of 171 tests in the test app).
+**Status:** ✅ Pass. Every automated case passed on bc29loc on 2026-12-04 (`tools\test.ps1 -FromHost`, 173 of 173 tests in the test app).
