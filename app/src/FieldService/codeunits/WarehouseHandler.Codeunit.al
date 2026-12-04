@@ -37,7 +37,7 @@ codeunit 80812 "DVI Warehouse Handler" implements "DVI IRecordSync", "DVI IRecor
         CDSCompany: Codeunit "DVI CDS Company";
     begin
         if Context.IsToIntegrationTable() then
-            CDSCompany.SetCompanyId(DestinationRecordRef);
+            CDSCompany.SetCompanyId(Context, DestinationRecordRef);
     end;
 
     procedure AfterInsert(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)

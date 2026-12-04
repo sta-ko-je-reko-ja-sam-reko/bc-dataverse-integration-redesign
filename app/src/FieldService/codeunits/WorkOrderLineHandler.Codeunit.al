@@ -61,7 +61,7 @@ codeunit 80818 "DVI Work Order Line Handler" implements "DVI IRecordSync", "DVI 
             exit;
         end;
         if DestinationRecordRef.Number() in [Database::"FS Work Order Product", Database::"FS Work Order Service"] then begin
-            FSServiceOrders.SetCompanyId(DestinationRecordRef);
+            FSServiceOrders.SetCompanyId(Context, DestinationRecordRef);
             FSServiceOrders.SetWorkOrderOfLine(SourceRecordRef, DestinationRecordRef);
         end;
     end;

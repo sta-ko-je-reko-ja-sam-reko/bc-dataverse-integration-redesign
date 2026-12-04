@@ -44,7 +44,7 @@ codeunit 80210 "DVI Account Handler" implements "DVI IRecordSync", "DVI IRecordC
         CDSCompany: Codeunit "DVI CDS Company";
     begin
         if Context.IsToIntegrationTable() then begin
-            CDSCompany.SetCompanyId(DestinationRecordRef);
+            CDSCompany.SetCompanyId(Context, DestinationRecordRef);
             CDSCompany.SetOwner(SourceRecordRef, DestinationRecordRef);
             exit;
         end;
@@ -61,7 +61,7 @@ codeunit 80210 "DVI Account Handler" implements "DVI IRecordSync", "DVI IRecordC
                 CDSRelations.RewindContactMapping(SourceRecordRef);
             exit;
         end;
-        CDSCompany.StampCompanyIdOnAccount(SourceRecordRef);
+        CDSCompany.StampCompanyIdOnAccount(Context, SourceRecordRef);
         CDSRelations.UpdateChildContacts(SourceRecordRef);
     end;
 
@@ -70,7 +70,7 @@ codeunit 80210 "DVI Account Handler" implements "DVI IRecordSync", "DVI IRecordC
         CDSCompany: Codeunit "DVI CDS Company";
     begin
         if Context.IsToIntegrationTable() then
-            CDSCompany.SetCompanyId(DestinationRecordRef);
+            CDSCompany.SetCompanyId(Context, DestinationRecordRef);
     end;
 
     procedure AfterModify(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)

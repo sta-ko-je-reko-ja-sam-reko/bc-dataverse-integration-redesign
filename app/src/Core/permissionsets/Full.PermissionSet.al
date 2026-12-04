@@ -73,6 +73,7 @@ permissionset 80000 "DVI Full"
         codeunit "DVI Salesperson Handler" = X,
         codeunit "DVI CDS Company" = X,
         codeunit "DVI CDS Relations" = X,
+        codeunit "DVI CDS Multi-Company" = X,
         codeunit "DVI Product Handler" = X,
         codeunit "DVI Unit Group Handler" = X,
         codeunit "DVI Unit Handler" = X,

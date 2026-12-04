@@ -57,7 +57,7 @@ codeunit 80403 "DVI Price Level Handler" implements "DVI IRecordSync", "DVI IHan
             else
                 CRMPricelevel.StateCode := CRMPricelevel.StateCode::Inactive;
         DestinationRecordRef.GetTable(CRMPricelevel);
-        CDSCompany.SetCompanyId(DestinationRecordRef);
+        CDSCompany.SetCompanyId(Context, DestinationRecordRef);
     end;
 
     procedure AfterInsert(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)
@@ -79,7 +79,7 @@ codeunit 80403 "DVI Price Level Handler" implements "DVI IRecordSync", "DVI IHan
         CheckSource(Context, SourceRecordRef, CRMTransactioncurrency);
         DestinationRecordRef.SetTable(CRMPricelevel);
         CRMPricelevel.TestField(TransactionCurrencyId, CRMTransactioncurrency.TransactionCurrencyId);
-        CDSCompany.SetCompanyId(DestinationRecordRef);
+        CDSCompany.SetCompanyId(Context, DestinationRecordRef);
     end;
 
     procedure AfterModify(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)

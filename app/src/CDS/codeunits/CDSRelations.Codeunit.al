@@ -140,7 +140,7 @@ codeunit 80221 "DVI CDS Relations"
     end;
 
     /// <summary>
-    /// Sets the company and primary contact of the Business Central contacts coupled to the Dataverse contacts of an account created in Business Central.
+    /// Sets the company and primary contact of the Business Central contacts coupled to the Dataverse contacts of an account created in Business Central. The couplings of this company decide which contacts are updated, whichever company the Dataverse contact belongs to.
     /// </summary>
     /// <param name="CRMAccountRecordRef">The Dataverse account.</param>
     internal procedure UpdateChildContacts(var CRMAccountRecordRef: RecordRef)
@@ -149,8 +149,6 @@ codeunit 80221 "DVI CDS Relations"
         CRMContact: Record "CRM Contact";
         Contact: Record Contact;
         CRMIntegrationRecord: Record "CRM Integration Record";
-        CDSCompany: Record "CDS Company";
-        CDSIntegrationMgt: Codeunit "CDS Integration Mgt.";
         ContactRecordRef: RecordRef;
         CRMContactRecordRef: RecordRef;
     begin
@@ -160,11 +158,8 @@ codeunit 80221 "DVI CDS Relations"
         Contact.SetRange("Company No.", '');
         if Contact.IsEmpty() then
             exit;
-        if not CDSIntegrationMgt.GetCDSCompany(CDSCompany) then
-            exit;
         CRMContact.SetRange(ParentCustomerIdType, CRMContact.ParentCustomerIdType::account);
         CRMContact.SetRange(ParentCustomerId, CRMAccount.AccountId);
-        CRMContact.SetRange(CompanyId, CDSCompany.CompanyId);
         if CRMContact.FindSet() then
             repeat
                 if CRMIntegrationRecord.FindByCRMID(CRMContact.ContactId) then begin

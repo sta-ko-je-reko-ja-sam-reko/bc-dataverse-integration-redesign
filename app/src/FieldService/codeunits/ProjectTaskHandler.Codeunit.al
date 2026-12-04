@@ -69,7 +69,7 @@ codeunit 80814 "DVI Project Task Handler" implements "DVI IRecordSync", "DVI IRe
                 FSProjectTask.ServiceAccountId := FSProjectTask.BillingAccountId;
         end;
         DestinationRecordRef.GetTable(FSProjectTask);
-        CDSCompany.SetCompanyId(DestinationRecordRef);
+        CDSCompany.SetCompanyId(Context, DestinationRecordRef);
     end;
 
     procedure AfterInsert(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)

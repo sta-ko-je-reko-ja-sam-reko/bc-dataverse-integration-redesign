@@ -1,5 +1,6 @@
 namespace DataverseIntegration.FieldService;
 
+using DataverseIntegration.CDS;
 using DataverseIntegration.Core;
 using Microsoft.Integration.D365Sales;
 using Microsoft.Integration.Dataverse;
@@ -30,14 +31,17 @@ codeunit 80834 "DVI FS Mapping Defaults"
         ItemProductMappingTok: Label 'ITEM-PRODUCT', Locked = true;
 
     /// <summary>
-    /// Re-creates the default Field Service mappings of the integration type, with their field mappings, filters and job queue entries, and switches them to this app's handlers; replaces the Field Service app's reset.
+    /// Re-creates the default Field Service mappings of the integration type, with their field mappings, filters and job queue entries, and switches them to this app's handlers; replaces the Field Service app's reset. Mappings that synchronized with several companies keep that setting and its company filter.
     /// </summary>
     /// <param name="FSConnectionSetup">The Field Service connection setup.</param>
     internal procedure ResetConfiguration(var FSConnectionSetup: Record "FS Connection Setup")
     var
         CDSIntegrationMgt: Codeunit "CDS Integration Mgt.";
+        CDSMultiCompany: Codeunit "DVI CDS Multi-Company";
         FSServiceOrders: Codeunit "DVI FS Service Orders";
+        MultiCompanyMappings: List of [Code[20]];
     begin
+        MultiCompanyMappings := CDSMultiCompany.GetMultiCompanyMappings();
         CDSIntegrationMgt.RegisterConnection();
         CDSIntegrationMgt.ActivateConnection();
         LocationFieldMapping := IsLocationMandatory();
@@ -60,6 +64,7 @@ codeunit 80834 "DVI FS Mapping Defaults"
             FSServiceOrders.EnsureDefaultIncidentType();
             EnableServiceOrderArchive();
         end;
+        CDSMultiCompany.Restore(MultiCompanyMappings);
         SwitchFieldServiceMappings();
     end;
 

@@ -179,7 +179,7 @@ Extension points for dependent apps: an `enumextension` of **DVI Sync Handler** 
   FEAT-DVI-006.
 - Records of option mappings whose last synchronization to Dataverse failed are retried only when they change
   again.
-- Multi-company synchronization follows after FEAT-DVI-004.
+- Multi-company synchronization is FEAT-DVI-008.
 - Microsoft's non-engine subscribers (posting, deletes, setup) keep running; an extension cannot unbind them.
 - Verified by compilation and unit tests only; the integration test plan is run manually against a Dataverse
   environment.

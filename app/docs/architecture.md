@@ -329,6 +329,7 @@ Each feature is a `FEAT-DVI-<n>` folder under `app/docs/` and ships as its own p
 | FEAT-DVI-005b CRM sales documents | Handlers for sales orders and invoices (totals, VAT rounding, lines as follow-ups); page extensions for documents and the Dataverse-side lists | 80400–80799 |
 | FEAT-DVI-006 Field Service | Handlers for bookable resources, customer assets, warehouses, work order types, project tasks, project journal lines (posting as a completion step), service orders with incidents and lines; `DVI FS Value Converter`; `DVI IChangeDetection`, `DVI ILocalRecordView`; this app's Field Service reset; page extensions for the resource, service item, location, service order type, project task and service order pages | 80800–81199 |
 | FEAT-DVI-007 Microsoft defects | Each defect in `analysis/` gets a test, or a case of an integration test plan, proving the redesigned implementation does not have it (`DVI Microsoft Defect Tests`, 84022) | per module |
+| FEAT-DVI-008 Multi-company synchronization | A shared Dataverse record keeps the company that owns it on mappings with *Multi-Company Synchronization Enabled*; contacts follow their account whichever company owns them; the Field Service reset keeps the setting | 80200–80399 |
 
 ## 7. Decisions
 
@@ -340,4 +341,5 @@ Taken by the owner on 2026-10-04:
 3. **Option mappings** (`Int. Option Synch. Invoke`, reached through the same `OnBeforeRun`) are part of FEAT-DVI-001.
 4. **Resetting mappings is owned by this app**: its *Use Default Synchronization Setup* re-creates the default
    mappings with this app's handlers, including the Field Service ones; it does not rely on `FS Setup Defaults`.
-5. **Multi-company synch** (`Multi Company Synch. Enabled`) follows after FEAT-DVI-004 (CDS).
+5. **Multi-company synch** (`Multi Company Synch. Enabled`) follows after FEAT-DVI-004 (CDS); delivered as
+   FEAT-DVI-008.

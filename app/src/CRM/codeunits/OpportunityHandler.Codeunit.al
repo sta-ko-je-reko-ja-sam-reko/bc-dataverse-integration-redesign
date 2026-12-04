@@ -67,7 +67,7 @@ codeunit 80405 "DVI Opportunity Handler" implements "DVI IRecordSync", "DVI IRec
     begin
         if not Context.IsToIntegrationTable() then
             exit;
-        CDSCompany.SetCompanyId(DestinationRecordRef);
+        CDSCompany.SetCompanyId(Context, DestinationRecordRef);
         CDSCompany.SetOwner(SourceRecordRef, DestinationRecordRef);
     end;
 
@@ -80,7 +80,7 @@ codeunit 80405 "DVI Opportunity Handler" implements "DVI IRecordSync", "DVI IRec
         CDSCompany: Codeunit "DVI CDS Company";
     begin
         if Context.IsToIntegrationTable() then
-            CDSCompany.SetCompanyId(DestinationRecordRef);
+            CDSCompany.SetCompanyId(Context, DestinationRecordRef);
     end;
 
     procedure AfterModify(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)

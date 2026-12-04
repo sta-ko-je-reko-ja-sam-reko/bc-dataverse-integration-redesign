@@ -60,7 +60,7 @@ codeunit 80407 "DVI Sales Order Handler" implements "DVI IRecordSync", "DVI IRec
             exit;
         end;
         CRMSalesOrders.SetPriceList(SourceRecordRef, DestinationRecordRef);
-        CDSCompany.SetCompanyId(DestinationRecordRef);
+        CDSCompany.SetCompanyId(Context, DestinationRecordRef);
         CRMSalesOrders.SetNameAndOccurrence(SourceRecordRef, DestinationRecordRef);
         CDSCompany.SetOwner(SourceRecordRef, DestinationRecordRef);
     end;
@@ -81,7 +81,7 @@ codeunit 80407 "DVI Sales Order Handler" implements "DVI IRecordSync", "DVI IRec
             CRMSalesOrders.SetPriceList(SourceRecordRef, DestinationRecordRef)
         else
             CRMSalesOrders.SetOneWayState(SourceRecordRef, DestinationRecordRef, true);
-        CDSCompany.SetCompanyId(DestinationRecordRef);
+        CDSCompany.SetCompanyId(Context, DestinationRecordRef);
     end;
 
     procedure AfterModify(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)

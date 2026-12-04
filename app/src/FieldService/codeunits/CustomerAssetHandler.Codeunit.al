@@ -50,7 +50,7 @@ codeunit 80811 "DVI Customer Asset Handler" implements "DVI IRecordSync", "DVI I
         CDSCompany: Codeunit "DVI CDS Company";
     begin
         if Context.IsToIntegrationTable() then
-            CDSCompany.SetCompanyId(DestinationRecordRef);
+            CDSCompany.SetCompanyId(Context, DestinationRecordRef);
     end;
 
     procedure AfterInsert(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)
@@ -58,7 +58,7 @@ codeunit 80811 "DVI Customer Asset Handler" implements "DVI IRecordSync", "DVI I
         FSRecords: Codeunit "DVI FS Records";
     begin
         if not Context.IsToIntegrationTable() then
-            FSRecords.StampCompanyOnSource(SourceRecordRef);
+            FSRecords.StampCompanyOnSource(Context, SourceRecordRef);
     end;
 
     procedure BeforeModify(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)

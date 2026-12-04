@@ -42,7 +42,7 @@ codeunit 80817 "DVI Incident Handler" implements "DVI IRecordSync", "DVI IHandle
         if not Context.IsToIntegrationTable() then
             exit;
         FSServiceOrders.SetUpIncident(SourceRecordRef, DestinationRecordRef);
-        FSServiceOrders.SetCompanyId(DestinationRecordRef);
+        FSServiceOrders.SetCompanyId(Context, DestinationRecordRef);
     end;
 
     procedure AfterInsert(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)

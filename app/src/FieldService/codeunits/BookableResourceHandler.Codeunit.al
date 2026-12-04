@@ -58,7 +58,7 @@ codeunit 80810 "DVI Bookable Resource Handler" implements "DVI IRecordSync", "DV
             FSBookableResource.ResourceType := ResourceTypeOf(Resource);
             FSBookableResource.UserId := FindUserOfResource(Resource);
             DestinationRecordRef.GetTable(FSBookableResource);
-            CDSCompany.SetCompanyId(DestinationRecordRef);
+            CDSCompany.SetCompanyId(Context, DestinationRecordRef);
             exit;
         end;
         SourceRecordRef.SetTable(FSBookableResource);
@@ -79,7 +79,7 @@ codeunit 80810 "DVI Bookable Resource Handler" implements "DVI IRecordSync", "DV
         FSRecords: Codeunit "DVI FS Records";
     begin
         if not Context.IsToIntegrationTable() then
-            FSRecords.StampCompanyOnSource(SourceRecordRef);
+            FSRecords.StampCompanyOnSource(Context, SourceRecordRef);
     end;
 
     procedure BeforeModify(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)

@@ -47,7 +47,7 @@ codeunit 80212 "DVI Contact Handler" implements "DVI IRecordSync", "DVI IRecordC
     begin
         if Context.IsToIntegrationTable() then begin
             CDSRelations.SetParentAccount(SourceRecordRef, DestinationRecordRef);
-            CDSCompany.SetCompanyId(DestinationRecordRef);
+            CDSCompany.SetCompanyId(Context, DestinationRecordRef);
             CDSCompany.SetOwner(SourceRecordRef, DestinationRecordRef);
             exit;
         end;
@@ -64,7 +64,7 @@ codeunit 80212 "DVI Contact Handler" implements "DVI IRecordSync", "DVI IRecordC
             exit;
         end;
         CDSRelations.FixPrimaryContactNo(SourceRecordRef, DestinationRecordRef);
-        CDSCompany.StampCompanyIdOnContact(SourceRecordRef);
+        CDSCompany.StampCompanyIdOnContact(Context, SourceRecordRef);
     end;
 
     procedure BeforeModify(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)
@@ -74,7 +74,7 @@ codeunit 80212 "DVI Contact Handler" implements "DVI IRecordSync", "DVI IRecordC
     begin
         if Context.IsToIntegrationTable() then begin
             CDSRelations.SetParentAccount(SourceRecordRef, DestinationRecordRef);
-            CDSCompany.SetCompanyId(DestinationRecordRef);
+            CDSCompany.SetCompanyId(Context, DestinationRecordRef);
             exit;
         end;
         CDSRelations.SetContactCompany(SourceRecordRef, DestinationRecordRef);

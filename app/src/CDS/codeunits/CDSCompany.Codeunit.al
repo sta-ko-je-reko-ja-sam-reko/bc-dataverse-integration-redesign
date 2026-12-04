@@ -1,23 +1,44 @@
 namespace DataverseIntegration.CDS;
 
+using DataverseIntegration.Core;
 using Microsoft.Integration.D365Sales;
 using Microsoft.Integration.Dataverse;
+using Microsoft.Integration.SyncEngine;
 
 codeunit 80220 "DVI CDS Company"
 {
     Access = Internal;
 
     /// <summary>
-    /// Stamps the Business Central company on a Dataverse record that does not carry it yet.
+    /// Stamps the Business Central company on a Dataverse record that does not carry it yet. On a mapping with multi-company synchronization, a record that another company owns keeps that company.
     /// </summary>
+    /// <param name="Context">The synchronization context; its mapping decides whether another company's record is kept.</param>
     /// <param name="IntegrationRecordRef">The Dataverse record, before it is inserted or modified.</param>
-    internal procedure SetCompanyId(var IntegrationRecordRef: RecordRef)
+    internal procedure SetCompanyId(var Context: Codeunit "DVI Sync Context"; var IntegrationRecordRef: RecordRef)
     var
         CDSIntegrationMgt: Codeunit "CDS Integration Mgt.";
     begin
         if CDSIntegrationMgt.CheckCompanyId(IntegrationRecordRef) then
             exit;
+        if IsOwnedByAnotherCompany(Context, IntegrationRecordRef) then
+            exit;
         CDSIntegrationMgt.SetCompanyId(IntegrationRecordRef);
+    end;
+
+    local procedure IsOwnedByAnotherCompany(var Context: Codeunit "DVI Sync Context"; var IntegrationRecordRef: RecordRef): Boolean
+    var
+        IntegrationTableMapping: Record "Integration Table Mapping";
+        CDSIntegrationMgt: Codeunit "CDS Integration Mgt.";
+        CompanyIdFieldRef: FieldRef;
+        OwningCompanyId: Guid;
+    begin
+        Context.GetMapping(IntegrationTableMapping);
+        if not IntegrationTableMapping."Multi Company Synch. Enabled" then
+            exit(false);
+        if not CDSIntegrationMgt.FindCompanyIdField(IntegrationRecordRef, CompanyIdFieldRef) then
+            exit(false);
+        OwningCompanyId := CompanyIdFieldRef.Value();
+        exit(not IsNullGuid(OwningCompanyId));
     end;
 
     /// <summary>
@@ -69,14 +90,17 @@ codeunit 80220 "DVI CDS Company"
     /// <summary>
     /// Writes the Business Central company back to a Dataverse account that was just created in Business Central.
     /// </summary>
+    /// <param name="Context">The synchronization context; on a multi-company mapping another company's account keeps its company.</param>
     /// <param name="AccountRecordRef">The Dataverse account.</param>
-    internal procedure StampCompanyIdOnAccount(var AccountRecordRef: RecordRef)
+    internal procedure StampCompanyIdOnAccount(var Context: Codeunit "DVI Sync Context"; var AccountRecordRef: RecordRef)
     var
         CRMAccount: Record "CRM Account";
         CDSIntegrationMgt: Codeunit "CDS Integration Mgt.";
         StampRecordRef: RecordRef;
     begin
         if CDSIntegrationMgt.CheckCompanyId(AccountRecordRef) then
+            exit;
+        if IsOwnedByAnotherCompany(Context, AccountRecordRef) then
             exit;
         AccountRecordRef.SetTable(CRMAccount);
         CRMAccount.SetAutoCalcFields(CreatedByName, ModifiedByName, TransactionCurrencyIdName);
@@ -91,14 +115,17 @@ codeunit 80220 "DVI CDS Company"
     /// <summary>
     /// Writes the Business Central company back to a Dataverse contact that was just created in Business Central.
     /// </summary>
+    /// <param name="Context">The synchronization context; on a multi-company mapping another company's contact keeps its company.</param>
     /// <param name="ContactRecordRef">The Dataverse contact.</param>
-    internal procedure StampCompanyIdOnContact(var ContactRecordRef: RecordRef)
+    internal procedure StampCompanyIdOnContact(var Context: Codeunit "DVI Sync Context"; var ContactRecordRef: RecordRef)
     var
         CRMContact: Record "CRM Contact";
         CDSIntegrationMgt: Codeunit "CDS Integration Mgt.";
         StampRecordRef: RecordRef;
     begin
         if CDSIntegrationMgt.CheckCompanyId(ContactRecordRef) then
+            exit;
+        if IsOwnedByAnotherCompany(Context, ContactRecordRef) then
             exit;
         ContactRecordRef.SetTable(CRMContact);
         CRMContact.SetAutoCalcFields(CreatedByName, ModifiedByName, TransactionCurrencyIdName);

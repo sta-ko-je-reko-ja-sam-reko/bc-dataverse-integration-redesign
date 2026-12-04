@@ -66,7 +66,7 @@ codeunit 80400 "DVI Product Handler" implements "DVI IRecordSync", "DVI IRecordC
         CRMSynchHelper.SetCRMDecimalsSupportedValue(CRMProduct);
         CRMSynchHelper.SetCRMDefaultPriceListOnProduct(CRMProduct);
         DestinationRecordRef.GetTable(CRMProduct);
-        CDSCompany.SetCompanyId(DestinationRecordRef);
+        CDSCompany.SetCompanyId(Context, DestinationRecordRef);
     end;
 
     procedure AfterInsert(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)
@@ -95,7 +95,7 @@ codeunit 80400 "DVI Product Handler" implements "DVI IRecordSync", "DVI IRecordC
         CDSCompany: Codeunit "DVI CDS Company";
     begin
         if Context.IsToIntegrationTable() then
-            CDSCompany.SetCompanyId(DestinationRecordRef);
+            CDSCompany.SetCompanyId(Context, DestinationRecordRef);
     end;
 
     procedure AfterModify(var Context: Codeunit "DVI Sync Context"; var SourceRecordRef: RecordRef; var DestinationRecordRef: RecordRef)
