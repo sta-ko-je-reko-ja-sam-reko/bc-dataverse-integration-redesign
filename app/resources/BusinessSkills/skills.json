@@ -1,0 +1,550 @@
+{
+  "skills": [
+    {
+      "skillId": "DVI-SYNC-MAPPINGS-COLUMNS",
+      "title": "Integration Table Mappings - columns",
+      "description": "Every column of the Integration Table Mappings page for the Dataverse, Dynamics 365 Sales and Field Service integrations, and the settings not shown there. Use when asked what Table Filter, Integration Table Filter, Direction, Synch. Only Coupled Records, Multi-Company Synchronization Enabled, Table Config Templates, Integration Table Config Templates, Synch. Modified On Filter, Synch. Int. Tbl. Mod. On Fltr., Resolve Deletion Conflicts, Resolve Update Conflicts, Disable Event-driven Synch. Job Rescheduling or User Defined mean; which synchronization direction (Business Central to Dataverse or Dataverse to Business Central) a filter affects; why a coupled record stopped synchronizing after a filter change; what happens when you change a direction; how the filter and configuration template assist-edits work (priority, first match, new records only); watermarks; deletion conflict and update conflict options and their error messages; Dependency Filter, Parent Name, Delete After Synchronization; Troubleshooting FactBox Integration Errors and Coupled Data Sync Errors. Keywords: integration table mapping, mapping settings, table filter, integration table filter, direction, bidirectional, only coupled records, config template, watermark, modified on filter, conflict resolution, restore records, delete coupling, event-driven rescheduling.",
+      "file": "BusinessSkills/DVI-SYNC-MAPPINGS-COLUMNS.md",
+      "feature": "FEAT-DVI-002-UIFramework"
+    },
+    {
+      "skillId": "DVI-SYNC-MAPPINGS-ACTIONS",
+      "title": "Integration Table Mappings - actions",
+      "description": "Exactly what each action on the Integration Table Mappings page does: Integration Synch. Job Log, Synchronize Modified Records, Run Full Synchronization, Run Unconditional Full Synchronization, Job Queue Entry, Use Default Synchronization Setup, Fields, New Table Mapping (Create New Integration Mappings wizard), Manual Integration Table Mappings, Integration Uncouple Job Log, Delete Couplings, Integration Coupling Job Log and Match-Based Coupling. Use when asked how to force a synchronization, resynchronize everything, resend a newly mapped field, reset mappings to default and what is lost, remove all couplings of a table, start match-based coupling, create a custom table mapping to a Dataverse table, or where Synchronize Selected, synchronization errors and skipped records are. Keywords: synchronize now, full sync, unconditional full synchronization, reset mapping, default synchronization setup, delete couplings, uncouple, new table mapping, custom mapping, manual mapping, job queue entry, BCI INTEG.",
+      "file": "BusinessSkills/DVI-SYNC-MAPPINGS-ACTIONS.md",
+      "feature": "FEAT-DVI-002-UIFramework"
+    },
+    {
+      "skillId": "DVI-SYNC-FIELD-MAPPINGS",
+      "title": "Integration Field Mapping List - columns and actions",
+      "description": "Columns and actions of the Integration Field Mapping List (Fields of an integration table mapping): Status, Field Name, Integration Field Name, Direction, Constant Value, Transformation Rule, Transformation Direction, Validate Field, Validate Integration Table Fld, Clear Value on Failed Sync, Not Null, User Defined, and the match-based coupling columns. Actions Reset Transformation Rules and New Field Mapping, including adding a Dataverse column that does not exist in Business Central (runtime field, generated CRM Sync Designer extension, rows inserted Disabled). Use when a field does not synchronize, a value is overwritten, a field must be added to a mapping, a field row must be disabled, a lookup field fails with 'must be coupled to a record', or Set Up Coupling fails with an 'already exists' error because two enabled rows exist for one field. Keywords: field mapping, add field to mapping, enable field mapping, disabled field mapping, constant value, validate field, not null, clear value on failed sync, runtime field, Dataverse column, custom column.",
+      "file": "BusinessSkills/DVI-SYNC-FIELD-MAPPINGS.md",
+      "feature": "FEAT-DVI-002-UIFramework"
+    },
+    {
+      "skillId": "DVI-SYNC-LOG",
+      "title": "Synchronization log: jobs, errors and skipped records",
+      "description": "How to read Integration Synchronization Jobs, Integration Synchronization Errors and Coupled Data Synchronization Errors (skipped records) for the Dataverse, Dynamics 365 Sales and Field Service integrations: meaning of Inserted, Modified, Deleted, Unchanged, Skipped, Failed, Coupled and Uncoupled; how failed records are retried by the job queue and when a record is marked as skipped (same error twice); Retry, Retry All, Synchronize, Find for Deleted, Restore Records, Delete Records, Delete Couplings; deleting old log entries (Delete Entries Older Than 7 Days, Delete All Entries); watermarks Synch. Modified On Filter and Synch. Int. Tbl. Mod. On Fltr. Use when a record does not synchronize, a job shows failures, the log grows, a record is marked as skipped, or a coupled record was deleted on one side. Keywords: synchronization log, sync errors, integration errors, skipped records, coupled data synchronization errors, retry, restore skipped, broken coupling, deleted coupled record, job log cleanup, unchanged count.",
+      "file": "BusinessSkills/DVI-SYNC-LOG.md",
+      "feature": "FEAT-DVI-001-CorePipeline"
+    },
+    {
+      "skillId": "DVI-SYNC-RECORD-ACTIONS",
+      "title": "Dataverse actions on Business Central record pages",
+      "description": "The Dataverse / Dynamics 365 Sales action group on Business Central cards and lists (Customer, Item, Contact, Sales Order, Service Order and other integrated records): go to the coupled Dataverse record (e.g. Account), Synchronize and its direction choice (send, get, merge), Coupling > Set Up Coupling, Match-Based Coupling and Delete Coupling, Create in Dataverse / Create in Business Central, Synchronization Log, and the Coupled to Dataverse column. Explains the Dataverse Coupling Record page (Set Up Coupling): Synchronize After Coupling options, Create New, why a Dataverse row is refused by the mapping filter or because it is already coupled. Use when a user wants to link a Business Central record to an existing Dataverse row, push or pull one record now, open the record in Dataverse, or remove a coupling. Keywords: couple, coupling, link to Dataverse, synchronize now, sync one record, go to account, open in Dynamics 365, set up coupling, delete coupling, coupled to Dataverse.",
+      "file": "BusinessSkills/DVI-SYNC-RECORD-ACTIONS.md",
+      "feature": "FEAT-DVI-002-UIFramework"
+    },
+    {
+      "skillId": "DVI-SYNC-ENGINE-RUN",
+      "title": "How a synchronization run works: directions, filters, watermarks and conflicts",
+      "description": "Standard behaviour of Microsoft's integration synchronization engine for Dataverse, Dynamics 365 Sales and Field Service: the two halves of a run (Business Central to Dataverse, then Dataverse to Business Central), which records each half reads (Table Filter vs Integration Table Filter, watermarks, failed records retried, changes by the integration user ignored on bidirectional mappings), uncoupled records and Synch. Only Coupled Records in both directions, unchanged-record detection (a change to an unmapped field is not a change), configuration templates on insert only, deletion conflicts and update conflicts, failed inserts not retried, and how manual Synchronize, full synchronization and unconditional full synchronization differ. Use to explain why a record was or was not created, updated, overwritten or skipped. Keywords: sync engine, synchronization logic, why not synchronized, overwritten, duplicate created, unmapped field, conflict, watermark, only coupled records, insert new record, config template.",
+      "file": "BusinessSkills/DVI-SYNC-ENGINE-RUN.md",
+      "feature": "FEAT-DVI-001-CorePipeline"
+    },
+    {
+      "skillId": "DVI-SYNC-JOB-QUEUE",
+      "title": "Integration job queue entries: schedule, inactivity timeout and event-driven rescheduling",
+      "description": "How Dataverse, Dynamics 365 Sales and Field Service synchronization is scheduled with Job Queue Entries: recurring entry per integration table mapping, one-time entries (BCI INTEG) for manual runs, coupling and uncoupling entries, Maximum No. of Attempts to Run and Rerun Delay; why an entry shows On Hold with Inactivity Timeout and when it runs again (Inactivity Timeout Period); event-driven rescheduling after Business Central changes and Disable Event-driven Synch. Job Rescheduling; statuses Ready, In Process, On Hold, Error and how to restart (Set Status to Ready). Use when synchronization seems to have stopped, runs late, or a job queue entry is on hold or in error. Keywords: job queue, synchronization job, on hold with inactivity timeout, inactivity timeout period, reschedule, restart sync, job queue error, recurring job, BCI OPTION, BCI CUST.",
+      "file": "BusinessSkills/DVI-SYNC-JOB-QUEUE.md",
+      "feature": "FEAT-DVI-001-CorePipeline"
+    },
+    {
+      "skillId": "DVI-SYNC-MATCH-COUPLING",
+      "title": "Match-based coupling: criteria, priorities and results",
+      "description": "How to couple existing Business Central records to existing Dataverse rows by field values: Select Coupling Criteria (Match on this Field, Case-sensitive Matching, Match Priority, Synchronize After Coupling, Resolve Update Conflicts, Create New If Unable to Find a Match, Reset Criteria), what the coupling job does (uncoupled records only, priority groups, exactly one uncoupled match, blank values ignored, Dataverse rows limited by Integration Table Filter and Synch. Modified On Filter), the 'Failed to couple N record(s)' error, and how to check the result in the Integration Coupling Job Log. Use before an initial synchronization when both sides already have data, to avoid duplicates, or when records were not coupled. Keywords: match-based coupling, bulk coupling, couple existing records, matching criteria, match priority, duplicates, initial sync, coupling job.",
+      "file": "BusinessSkills/DVI-SYNC-MATCH-COUPLING.md",
+      "feature": "FEAT-DVI-001-CorePipeline"
+    },
+    {
+      "skillId": "DVI-SYNC-FULL-SYNCH-REVIEW",
+      "title": "Dataverse Full Synch. Review: initial synchronization and dependencies",
+      "description": "How the initial synchronization of the standard Dataverse and Dynamics 365 Sales mappings is run from Dataverse Full Synch. Review (Run Full Synchronization on Dataverse Connection Setup or Dynamics 365 Sales Integration Setup): lines and columns, Dependency Filter, job statuses, recommendations (Full Synchronization, Couple Records, No Records To Synchronize Now), Sync All, Restart, Reset, Recommend Full Synchronization, Toggle Multi-Company Synchronization, and what a full synchronization job does (Synch. Only Coupled Records treated as No, every record written, recurring entry on hold). Use when setting up the integration for the first time, when lines wait for dependencies, or to avoid duplicates. Keywords: initial synchronization, full synchronization, full sync review, dependency, sync all, couple records recommendation, first sync.",
+      "file": "BusinessSkills/DVI-SYNC-FULL-SYNCH-REVIEW.md",
+      "feature": "FEAT-DVI-001-CorePipeline"
+    },
+    {
+      "skillId": "DVI-SYNC-TRANSFORMATION-RULES",
+      "title": "Transformation rules on integration field mappings",
+      "description": "How to change values during Dataverse, Dynamics 365 Sales or Field Service synchronization with Transformation Rules (Uppercase, Lowercase, Title Case, Trim, Substring, Replace Text, regular expressions, date and decimal formatting, Round and others): the Transformation Rules page, Transformation Rule and Transformation Direction on Integration Field Mapping List, when the rule runs, Reset Transformation Rules, and why a rule in use cannot be deleted. Use when a value must be reformatted, cut or cleaned between Business Central and Dataverse without code. Keywords: transformation rule, transform value, uppercase, substring, replace, format date, field mapping rule, transformation direction.",
+      "file": "BusinessSkills/DVI-SYNC-TRANSFORMATION-RULES.md",
+      "feature": "FEAT-DVI-001-CorePipeline"
+    },
+    {
+      "skillId": "DVI-SYNC-OPTION-MAPPING",
+      "title": "Dataverse Option Mapping: option couplings for payment terms, shipment methods and shipping agents",
+      "description": "How Payment Terms, Shipment Methods and Shipping Agents are synchronized with Dataverse choices (option sets) through option couplings: the Dataverse Option Mapping page (Record, Option Value, Option Value Caption), one-way direction rule, new option values created in Dataverse, the Dataverse actions on the Payment Terms, Shipment Methods and Shipping Agents pages (Synchronize, Set Up Coupling, Match-Based Coupling, Delete Coupling, Synchronization Log), and retries. Use when a payment terms, shipment method or shipping agent code is not synchronized or must be linked to an existing Dataverse option. Keywords: option mapping, option set, choice, payment terms, freight terms, shipment method, shipping agent, shipping method, option coupling, BCI OPTION.",
+      "file": "BusinessSkills/DVI-SYNC-OPTION-MAPPING.md",
+      "feature": "FEAT-DVI-001-CorePipeline"
+    },
+    {
+      "skillId": "DVI-CDS-DEFAULT-MAPPINGS",
+      "title": "Default Dataverse synchronization setup: which integration table mappings, field mappings and jobs Microsoft creates when the Dataverse connection is enabled or reset",
+      "description": "Overview of the eight standard Dataverse (CDS) mappings: SALESPEOPLE, CUSTOMER, VENDOR, CONTACT, CURRENCY, PAYMENT TERMS, SHIPMENT METHOD, SHIPPING AGENT. Direction, job queue interval, inactivity timeout and category, Synch. Only Coupled Records, conflict settings, disabled extra field rows, Person vs Team ownership differences, Dependency Filter order for Run Full Synchronization, what Use Default Synchronization Setup or enabling the connection deletes and recreates. Keywords: default mappings, reset configuration, lost customizations, job queue entries, initial synchronization order.",
+      "file": "BusinessSkills/DVI-CDS-DEFAULT-MAPPINGS.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-MAP-CUSTOMER",
+      "title": "CUSTOMER mapping: how customers synchronize with Dataverse accounts (Relationship Type Customer) - settings, field mappings, owner, company ID, templates and errors",
+      "description": "Standard Dataverse CUSTOMER integration table mapping: Customer <-> Account, bidirectional. Table Filter Blocked blank, Integration Table Filter active customer accounts of this company, config templates BCICUST and BCICUSTOME, number series of new customers, Dependency Filter, job queue entry. Every field mapping row (name, address, email, phone, currency, payment terms, shipment method, shipping agent, credit limit, primary contact, owner). Owner from salesperson, company ID, inactive account blocks customer, uncouple, primary contact. Errors: must be coupled to a Dataverse row, bi-directional conflict, coupled to a deleted record. Which actions create customers or accounts.",
+      "file": "BusinessSkills/DVI-CDS-MAP-CUSTOMER.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-MAP-VENDOR",
+      "title": "VENDOR mapping: how vendors synchronize with Dataverse accounts (Relationship Type Vendor) - settings, field mappings, owner from purchaser, templates and errors",
+      "description": "Standard Dataverse VENDOR integration table mapping: Vendor <-> Account, bidirectional. Table Filter Blocked blank, Integration Table Filter active vendor accounts, config templates BCIVEND and BCIVENDOR, Dependency Filter, job queue entry BCI CUST. Field mapping rows including Purchaser Code to Owner (Person ownership), payment terms, shipment method, shipping agent, primary contact. Company ID, number series, contact update, uncouple. Errors when currency, purchaser or payment terms are not coupled. Create Vendor in Business Central, Create Account in Dataverse.",
+      "file": "BusinessSkills/DVI-CDS-MAP-VENDOR.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-MAP-CONTACT",
+      "title": "CONTACT mapping: how person contacts synchronize with Dataverse contacts under an account - filters, field mappings, parent account, company and errors",
+      "description": "Standard Dataverse CONTACT integration table mapping: Contact (Person with company) <-> Contact, bidirectional, Dependency Filter CUSTOMER|VENDOR. Table Filter Type Person and Company No., Integration Table Filter active contacts with parent account. Field mapping rows: names, address, phones, email, currency, Type constant Person, Parent Customer Type constant account, owner. Parent account from the customer or vendor business relation, contact company from parent account, primary contact, contacts skipped without customer or vendor. Errors: The contact cannot be synchronized because the company does not exist; must have a contact company that has a business relation.",
+      "file": "BusinessSkills/DVI-CDS-MAP-CONTACT.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-MAP-SALESPEOPLE",
+      "title": "SALESPEOPLE mapping: how Dataverse users become salespeople/purchasers and why Person ownership needs coupled salespeople",
+      "description": "Standard Dataverse SALESPEOPLE integration table mapping: Salesperson/Purchaser <- User, FromIntegrationTable. Integration Table Filter enabled licensed non-integration users, job only with Person ownership (removed with Team ownership), field rows Email, Name, Phone No., disabled Job Title and Email 2. New salesperson code SP NO. 00001, default owning team, coupling deleted with salesperson. Errors: Salesperson/Purchaser must be coupled to a row; integration user does not exist. Couple Salespeople.",
+      "file": "BusinessSkills/DVI-CDS-MAP-SALESPEOPLE.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-MAP-CURRENCY",
+      "title": "CURRENCY mapping: how currencies are sent to Dataverse transaction currencies, with exchange rates, match-based coupling and LCY handling",
+      "description": "Standard Dataverse CURRENCY integration table mapping: Currency -> Transaction Currency, ToIntegrationTable. Field rows Code to Currency Code (ISO, match-based coupling), Symbol, Description. Synch. After Match-Based Coupling and Create New in Case of No Match. Exchange rate recalculated on every send, currency precision, empty symbol, matching existing currency by ISO code, local currency LCY Code vs Dataverse base currency. Errors: no exchange rate defined; base currency is not defined; Currency Code must be coupled.",
+      "file": "BusinessSkills/DVI-CDS-MAP-CURRENCY.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-MAP-PAYMENT-TERMS",
+      "title": "PAYMENT TERMS mapping: how payment terms codes are coupled to the Dataverse account Payment Terms choice (option set)",
+      "description": "Standard Dataverse PAYMENT TERMS option mapping: Payment Terms -> Account Payment Terms choice, ToIntegrationTable, job category BCI OPTION. Match-based coupling on Code with Create New in Case of No Match adds new choice values to Dataverse. Field row Code to Payment Terms. Create in Business Central from Payment Terms - Dataverse. Errors: Payment Terms Code must be coupled to a Dataverse record; option mappings cannot be bidirectional. Not run by Synchronize Modified Records.",
+      "file": "BusinessSkills/DVI-CDS-MAP-PAYMENT-TERMS.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-MAP-SHIPMENT-METHOD",
+      "title": "SHIPMENT METHOD mapping: how shipment method codes are coupled to the Dataverse account Freight Terms choice (option set)",
+      "description": "Standard Dataverse SHIPMENT METHOD option mapping: Shipment Method -> Account Address 1: Freight Terms choice, ToIntegrationTable, job category BCI OPTION. Field row created FromIntegrationTable but option sync follows the mapping direction. Match-based coupling creates choice values. Create in Business Central from Freight Terms - Dataverse. Errors: Shipment Method Code must be coupled to a Dataverse record. Coupled to Dataverse column on Shipment Methods.",
+      "file": "BusinessSkills/DVI-CDS-MAP-SHIPMENT-METHOD.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-MAP-SHIPPING-AGENT",
+      "title": "SHIPPING AGENT mapping: how shipping agent codes are coupled to the Dataverse account Shipping Method choice (option set)",
+      "description": "Standard Dataverse SHIPPING AGENT option mapping: Shipping Agent -> Account Address 1: Shipping Method choice, ToIntegrationTable, job category BCI OPTION. Field row created FromIntegrationTable but option sync follows the mapping direction. Match-based coupling creates choice values. Create in Business Central from Shipping Method - Dataverse. Errors: Shipping Agent Code must be coupled to a Dataverse record. Coupled to Dataverse column on Shipping Agents.",
+      "file": "BusinessSkills/DVI-CDS-MAP-SHIPPING-AGENT.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-OPTION-MAPPING",
+      "title": "Dataverse option mappings: how payment terms, shipment methods and shipping agents are coupled to Dataverse choices, and the Dataverse Option Mapping page",
+      "description": "How option coupling works for Dataverse choice (option set, picklist) columns: Dataverse Option Mapping page (Record, Option Value, Option Value Caption), code to choice and choice to code translation, new choice values created in the Dataverse table definition, label updates, rename from Dataverse, direction rules (never bidirectional), field row direction ignored, match-based coupling by label, Create New in Case of No Match, Synchronize Modified Records skips option mappings, Sales document choices. Errors: must be coupled to a Dataverse record.",
+      "file": "BusinessSkills/DVI-CDS-OPTION-MAPPING.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-SETUP-FIELDS",
+      "title": "Dataverse Connection Setup - fields: what each connection, status, authentication and ownership field does, and what enabling or disabling synchronization changes",
+      "description": "Fields of the Dataverse Connection Setup page: Environment URL, User Name, Password, Client Id, Client Secret, Redirect URL, SDK Version, Enable Data Synchronization, Enable Virtual Tables and Events, Solution Version, Dataverse Version checked, User Roles checked, Team Roles checked, Entities availability checked, Authentication Type, Connection String, Ownership Model, Coupled Business Unit. Enabling resets default mappings and jobs; disabling puts jobs on hold. Copy company and delete company behaviour. Error: you must first disable the existing connection with Dynamics 365 Sales.",
+      "file": "BusinessSkills/DVI-CDS-SETUP-FIELDS.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-SETUP-ACTIONS",
+      "title": "Dataverse Connection Setup - actions: what Assisted Setup, Test Connection, Use Default Synchronization Setup, Run Full Synchronization, Couple Salespeople and other actions do",
+      "description": "Actions on Dataverse Connection Setup: Assisted Setup, Test Connection, Use Certificate Authentication, Redeploy Integration Solution, Integration Solutions, Integration User Roles, Owning Team Roles, Dataverse Integration User, Dataverse Owning Team, Use Default Synchronization Setup (deletes mapping customizations), Run Full Synchronization (Dataverse Full Synchronization Review, creates uncoupled records), Synchronize Modified Records, Couple Salespeople, Add Coupled Users to Team, Rebuild Coupling Table, Skipped Synch. Records, Synch. Job Queue Entries, Integration Table Mappings, virtual tables actions, Synthetic Relations.",
+      "file": "BusinessSkills/DVI-CDS-SETUP-ACTIONS.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-OWNERSHIP-COMPANY",
+      "title": "Dataverse ownership model (Person or Team), company ID and coupled business unit: who owns synchronized rows and which company sees them",
+      "description": "Explains the Dataverse Connection Setup Ownership Model: Team (default owning team of the coupled business unit) versus Person (user coupled to the salesperson or purchaser), owner on insert and update, Not Null owner rows, SALESPEOPLE mapping removed in Team model. Company Id column on accounts and contacts, rows without company picked up by any connected company, uncoupling clears Company Id, multiple companies on one environment. Coupled Business Unit, coupling basics. Keywords: owner, owning team, business unit, multi-company, bcbi company.",
+      "file": "BusinessSkills/DVI-CDS-OWNERSHIP-COMPANY.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-PAGE-ACCOUNTS",
+      "title": "Accounts - Dataverse page: see which Dataverse accounts are coupled and create customers or vendors from accounts",
+      "description": "Accounts - Dataverse list page: columns Name, Primary Contact Name, Relationship Type, Street 1, Street 2, ZIP/Postal Code, City, Country/Region, Coupled (Yes, No, Current). Actions Create in Business Central, Hide Coupled Accounts, Show Coupled Accounts. Filtered by CUSTOMER and VENDOR integration table filters. Risk: Create in Business Central uses the first selected account's Relationship Type for the whole selection.",
+      "file": "BusinessSkills/DVI-CDS-PAGE-ACCOUNTS.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-PAGE-CONTACTS",
+      "title": "Contacts - Dataverse page: see which Dataverse contacts are coupled and create Business Central contacts from them",
+      "description": "Contacts - Dataverse list page: columns Name, address, Email Address, Fax, Website URL, Mobile Phone, Pager, Telephone, Coupled. Actions Create Contact in Business Central, Hide Coupled Contacts, Show Coupled Contacts. Contact creation requires the parent account to be coupled to a customer or vendor; error The contact cannot be synchronized because the company does not exist.",
+      "file": "BusinessSkills/DVI-CDS-PAGE-CONTACTS.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-PAGE-USERS",
+      "title": "Users - Dataverse page: couple salespeople/purchasers with Dataverse users, create salespeople and add users to the default owning team",
+      "description": "Users - Dataverse list page opened from Couple Salespeople: columns Name, Email Address, Mobile Phone, Coupled, Salesperson/Purchaser Code, Default Team Member. Actions Create Salesperson in Business Central, Couple, Uncouple, Add coupled users to team, Hide Coupled Users, Show Coupled Users. Closing prompts. Person ownership model requires coupled salespeople.",
+      "file": "BusinessSkills/DVI-CDS-PAGE-USERS.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-PAGE-TRANSACTION-CURRENCIES",
+      "title": "Transaction Currencies - Dataverse page: see which Dataverse currencies are coupled to Business Central currencies",
+      "description": "Transaction Currencies - Dataverse list page: columns ISO Currency Code, Currency Name, Coupled. Actions Hide Coupled Currencies, Show Coupled Currencies; no create action, couple from Currencies with Match-Based Coupling or Set Up Coupling. Local currency and base currency handling. Error Currency Code must be coupled to a Dataverse row.",
+      "file": "BusinessSkills/DVI-CDS-PAGE-TRANSACTION-CURRENCIES.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CDS-PAGE-OPTION-LISTS",
+      "title": "Payment Terms, Freight Terms and Shipping Method - Dataverse pages: see Dataverse choice values, their coupling, and create codes from them",
+      "description": "Payment Terms - Dataverse, Freight Terms - Dataverse and Shipping Method - Dataverse list pages: columns Code (choice label) and Coupled. Actions Create in Business Central, Hide Coupled, Show Coupled. Labels cut to code length. Couple from Payment Terms, Shipment Methods, Shipping Agents pages. Dataverse choice values (option set) of the Account table.",
+      "file": "BusinessSkills/DVI-CDS-PAGE-OPTION-LISTS.md",
+      "feature": "FEAT-DVI-004-CDS"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-ITEM-PRODUCT",
+      "title": "ITEM-PRODUCT mapping: how Business Central items synchronize with Dynamics 365 Sales products (settings, field mappings, errors)",
+      "description": "Microsoft standard Dynamics 365 Sales integration table mapping ITEM-PRODUCT. Item to Dataverse product, Sales Inventory product type, Blocked items, Synch. Only Coupled Records, job queue, field mappings No., Description, Unit Price, Unit Cost, Inventory, Quantity On Hand, Base Unit of Measure, Default Unit, Unit Group, price list items, retired products, product not coupled, write-in product, unit group errors.",
+      "file": "BusinessSkills/DVI-CRM-MAP-ITEM-PRODUCT.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-RESOURCE-PRODUCT",
+      "title": "RESOURCE-PRODUCT mapping: how Business Central resources synchronize with Dynamics 365 Sales service products",
+      "description": "Microsoft standard Dynamics 365 Sales mapping RESOURCE-PRODUCT. Resource to Dataverse product of type Services, Capacity to Quantity On Hand, Blocked resources, base unit, unit group, settings, field mappings, job queue, errors.",
+      "file": "BusinessSkills/DVI-CRM-MAP-RESOURCE-PRODUCT.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-UNIT-OF-MEASURE",
+      "title": "UNIT OF MEASURE mapping (Unit Group Mapping off): units of measure to Dynamics 365 Sales 'NAV' unit groups",
+      "description": "Microsoft standard mapping UNIT OF MEASURE used when Unit Group Mapping is off. Unit of Measure to Dataverse unit group named NAV code, single unit, inactive unit group error, more than one unit error, settings, field mappings, job queue.",
+      "file": "BusinessSkills/DVI-CRM-MAP-UNIT-OF-MEASURE.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-UNIT-GROUP",
+      "title": "UNIT GROUP mapping (Unit Group Mapping on): item and resource unit groups to Dynamics 365 Sales unit groups",
+      "description": "Microsoft standard mapping UNIT GROUP. Unit Group to Dataverse unit group, ITEM UOM GR and RESOURCE UOM GR names, match-based coupling, Create New in Case of No Match, Synch. After Match-Based Coupling, inactive unit group, settings, field mappings.",
+      "file": "BusinessSkills/DVI-CRM-MAP-UNIT-GROUP.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-ITEM-UOM",
+      "title": "ITEM UOM mapping (Unit Group Mapping on): item units of measure to Dynamics 365 Sales units",
+      "description": "Microsoft standard mapping ITEM UOM. Item Unit of Measure to Dataverse unit, Qty. per Unit of Measure, unit schedule, match-based coupling, Item Unit Group not found error, price list items per unit, settings, field mappings, job queue.",
+      "file": "BusinessSkills/DVI-CRM-MAP-ITEM-UOM.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-RESOURCE-UOM",
+      "title": "RESOURCE UOM mapping (Unit Group Mapping on): resource units of measure to Dynamics 365 Sales units",
+      "description": "Microsoft standard mapping RESOURCE UOM. Resource Unit of Measure to Dataverse unit, unit schedule, match-based coupling, Resource Unit Group not found, invoice unit not coupled error, settings, field mappings.",
+      "file": "BusinessSkills/DVI-CRM-MAP-RESOURCE-UOM.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-CUSTPRCGRP-PRICE",
+      "title": "CUSTPRCGRP-PRICE mapping: customer price groups to Dynamics 365 Sales price lists (legacy pricing)",
+      "description": "Microsoft standard mapping CUSTPRCGRP-PRICE when the extended price calculation is off. Customer Price Group to Dataverse price list, one currency per group, currency must not change, sales prices synchronized after the group, settings, field mappings, errors.",
+      "file": "BusinessSkills/DVI-CRM-MAP-CUSTPRCGRP-PRICE.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-SALESPRC-PRODPRICE",
+      "title": "SALESPRC-PRODPRICE mapping: customer price group sales prices to Dynamics 365 Sales price list items (legacy pricing)",
+      "description": "Microsoft standard mapping SALESPRC-PRODPRICE. Sales Price of customer price groups to Dataverse price list item, Pricing Method Currency Amount, unit lookup, duplicate price list item matching, settings, field mappings, errors.",
+      "file": "BusinessSkills/DVI-CRM-MAP-SALESPRC-PRODPRICE.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-PLHEADER-PRICE",
+      "title": "PLHEADER-PRICE mapping: sales price lists to Dynamics 365 Sales price lists (extended pricing)",
+      "description": "Microsoft standard mapping PLHEADER-PRICE with the new pricing experience. Price List header to Dataverse price list, Price Type Sale, Defines Price, Allow Updating Defaults, Default Price List Code, status Active, currency checks, lines synchronized after the header, settings, field mappings, errors.",
+      "file": "BusinessSkills/DVI-CRM-MAP-PLHEADER-PRICE.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-PLLINE-PRODPRICE",
+      "title": "PLLINE-PRODPRICE mapping: price list lines to Dynamics 365 Sales price list items (extended pricing)",
+      "description": "Microsoft standard mapping PLLINE-PRODPRICE. Price List Line to Dataverse price list item, item and resource prices, Minimum Quantity 0, unit and unit schedule, duplicate matching, settings, field mappings, errors.",
+      "file": "BusinessSkills/DVI-CRM-MAP-PLLINE-PRODPRICE.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-OPPORTUNITY",
+      "title": "OPPORTUNITY mapping: Business Central opportunities and Dynamics 365 Sales opportunities (no scheduled job)",
+      "description": "Microsoft standard mapping OPPORTUNITY. Opportunity to Dataverse opportunity, Topic, Contact, Account, Owner, Salesperson Code, Est. Revenue, Est. Close Date, disabled extra fields, Team ownership filter, no job queue entry, opportunity not synchronizing, settings, field mappings.",
+      "file": "BusinessSkills/DVI-CRM-MAP-OPPORTUNITY.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-SALESORDER-ORDER-LEGACY",
+      "title": "SALESORDER-ORDER mapping in legacy sales order integration: one-way updates of coupled Dynamics 365 Sales orders",
+      "description": "Microsoft standard mapping SALESORDER-ORDER with Legacy Sales Order Integration Enabled. Released sales orders update coupled Dataverse orders, Order ID overwritten with order number, state Active, Submitted, Invoiced, owner, addresses, totals, settings, field mappings.",
+      "file": "BusinessSkills/DVI-CRM-MAP-SALESORDER-ORDER-LEGACY.md",
+      "feature": "FEAT-DVI-005b-CRMSalesDocuments"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-SALESORDER-ORDER-BIDIR",
+      "title": "SALESORDER-ORDER mapping in bidirectional sales order integration: settings, field mappings and logic",
+      "description": "Microsoft standard mapping SALESORDER-ORDER with Bidirectional Sales Order Int. Sales Header to Dataverse order both ways, submitted orders, released orders, Business Central Order Number, Your Reference, price list per order, release, reopen, freight line, order discount, notes, Synch. Only Coupled Records, errors.",
+      "file": "BusinessSkills/DVI-CRM-MAP-SALESORDER-ORDER-BIDIR.md",
+      "feature": "FEAT-DVI-005b-CRMSalesDocuments"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-SOLINE-ORDERDETAIL",
+      "title": "SOLINE-ORDERDETAIL mapping: sales order lines and Dynamics 365 Sales order products (bidirectional orders)",
+      "description": "Microsoft standard mapping SOLINE-ORDERDETAIL. Sales Line to Dataverse order product, item and resource lines, write-in product, unit of measure, tax, Delete coupling, auto reserve, no job queue entry, Sales header is not coupled error, field mappings.",
+      "file": "BusinessSkills/DVI-CRM-MAP-SOLINE-ORDERDETAIL.md",
+      "feature": "FEAT-DVI-005b-CRMSalesDocuments"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-POSTEDSALESINV-INV",
+      "title": "POSTEDSALESINV-INV mapping: posted sales invoices to Dynamics 365 Sales invoices",
+      "description": "Microsoft standard mapping POSTEDSALESINV-INV. Posted Sales Invoice to Dataverse invoice, link to Dynamics 365 Sales order by Your Reference, customer account, price list by currency, totals, payment status Paid Complete Partial Billed, rounding line, blocked items, invoice not committed, customer has changed error, settings, field mappings.",
+      "file": "BusinessSkills/DVI-CRM-MAP-POSTEDSALESINV-INV.md",
+      "feature": "FEAT-DVI-005b-CRMSalesDocuments"
+    },
+    {
+      "skillId": "DVI-CRM-MAP-POSTEDSALESLINE-INV",
+      "title": "POSTEDSALESLINE-INV mapping: posted sales invoice lines to Dynamics 365 Sales invoice products",
+      "description": "Microsoft standard mapping POSTEDSALESLINE-INV. Sales Invoice Line to Dataverse invoice product, write-in lines, price without VAT, unit, amounts, Cannot synchronize invoice lines separately error, coupled invoice header not found, field mappings.",
+      "file": "BusinessSkills/DVI-CRM-MAP-POSTEDSALESLINE-INV.md",
+      "feature": "FEAT-DVI-005b-CRMSalesDocuments"
+    },
+    {
+      "skillId": "DVI-CRM-SETUP-FIELDS",
+      "title": "Dynamics 365 Sales Integration Setup: what each field does and what enabling the connection changes",
+      "description": "Dynamics 365 Sales Integration Setup page fields. Enabled, Dynamics 365 Sales URL, Active scheduled synchronization jobs, SDK version, Web Client URL, integration solution, Legacy Sales Order Integration Enabled, Automatically Create Sales Orders, Automatically Process Sales Quotes, Bidirectional Sales Order Int., Sales Hub, Automatically Synchronize Item Availability, Unit Group Mapping, authentication type, connection string, LCY ISO currency error.",
+      "file": "BusinessSkills/DVI-CRM-SETUP-FIELDS.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-SETUP-ACTIONS",
+      "title": "Dynamics 365 Sales Integration Setup: what each action does and when to use it",
+      "description": "Dynamics 365 Sales Integration Setup page actions. Assisted Setup, Test Connection, Use Certificate Authentication, Redeploy Integration Solution, Reset Web Client URL, Integration Table Mappings, Use Default Synchronization Setup resets mappings, Couple Salespeople, Run Full Synchronization, Synchronize Modified Records, Synch. Job Queue Entries, Skipped Synch. Records, Encryption Management, Rebuild Coupling Table.",
+      "file": "BusinessSkills/DVI-CRM-SETUP-ACTIONS.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-PAGE-PRODUCTS",
+      "title": "Products - Microsoft Dynamics 365 Sales page: columns, coupled flag and actions",
+      "description": "Dataverse product list page in Business Central. Product Number, Name, Price, Standard Cost, Current Cost, Coupled, Hide Coupled Products, Show Coupled Products, find uncoupled products, product lookup when coupling items and resources.",
+      "file": "BusinessSkills/DVI-CRM-PAGE-PRODUCTS.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-PAGE-UNITS",
+      "title": "Unit Groups and Units - Microsoft Dynamics 365 Sales pages: columns, coupled flag and actions",
+      "description": "Dataverse unit group and unit list pages. Name, Base Unit Name, Status, Status Reason, Quantity, Coupled, Hide Coupled Unit Groups, Show Coupled Unit Groups, check unit group active and single unit.",
+      "file": "BusinessSkills/DVI-CRM-PAGE-UNITS.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-PAGE-PRICE-LISTS",
+      "title": "Price List - Microsoft Dynamics 365 Sales page: columns, coupled flag and its limits",
+      "description": "Dataverse price list page. Name, Status, Currency, Exchange Rate, Coupled only for customer price groups, Hide Coupled Price Levels, Show Coupled Price Levels, default price list, price list per currency, order price list.",
+      "file": "BusinessSkills/DVI-CRM-PAGE-PRICE-LISTS.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-PAGE-OPPORTUNITIES",
+      "title": "Opportunities - Microsoft Dynamics 365 Sales page: columns and Create in Business Central",
+      "description": "Dataverse opportunity list page. Status, Topic, Est. Close Date, Est. Revenue, Contact Name, Account Name, Probability, Rating, Need, Coupled, Create in Business Central, Hide Coupled Opportunities, open opportunity in Dynamics 365 Sales.",
+      "file": "BusinessSkills/DVI-CRM-PAGE-OPPORTUNITIES.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-CRM-PAGE-SALES-ORDERS",
+      "title": "Sales Orders - Microsoft Dynamics 365 Sales pages: submitted orders, columns and Create in Business Central",
+      "description": "Dataverse sales order list, card and lines pages. Submitted orders, Last Submitted to Back Office, Order ID, totals, Create in Business Central in legacy and bidirectional mode, Hide Coupled Sales Orders, open order in Dynamics 365 Sales or Business Central, customer not coupled, product not coupled, write-in product errors.",
+      "file": "BusinessSkills/DVI-CRM-PAGE-SALES-ORDERS.md",
+      "feature": "FEAT-DVI-005b-CRMSalesDocuments"
+    },
+    {
+      "skillId": "DVI-CRM-PAGE-SALES-QUOTES",
+      "title": "Sales Quotes - Microsoft Dynamics 365 Sales page and quote processing into Business Central quotes and orders",
+      "description": "Dataverse quote list page. Active and won quotes, Process in Business Central, quote revisions, won quote creates sales order, Quote No., archive quote, already processed error, multiple companies notification, Automatically Process Sales Quotes.",
+      "file": "BusinessSkills/DVI-CRM-PAGE-SALES-QUOTES.md",
+      "feature": "FEAT-DVI-005b-CRMSalesDocuments"
+    },
+    {
+      "skillId": "DVI-CRM-FLOW-LEGACY-SALES-ORDERS",
+      "title": "Legacy sales order integration: submitted Dynamics 365 Sales orders to Business Central",
+      "description": "End-to-end legacy sales order flow. Submitted orders, Create in Business Central, Automatically Create Sales Orders job, header and line creation, customer from account, write-in product, discounts, freight line, notes, status posts Released shipment invoice, posting sets Invoiced, deleting an order resets the Dynamics 365 Sales order, errors.",
+      "file": "BusinessSkills/DVI-CRM-FLOW-LEGACY-SALES-ORDERS.md",
+      "feature": "FEAT-DVI-005b-CRMSalesDocuments"
+    },
+    {
+      "skillId": "DVI-CRM-FLOW-BIDIRECTIONAL-ORDERS",
+      "title": "Bidirectional sales order integration: orders, lines, archive and posting",
+      "description": "End-to-end bidirectional sales order flow. Turning on Bidirectional Sales Order Int., Archive Orders, new orders from Dynamics 365 Sales or Business Central, ongoing synchronization, release and reopen, lines, notes job, archived sales orders job, posted orders, Invoiced state, Your Reference link to invoices, errors.",
+      "file": "BusinessSkills/DVI-CRM-FLOW-BIDIRECTIONAL-ORDERS.md",
+      "feature": "FEAT-DVI-005b-CRMSalesDocuments"
+    },
+    {
+      "skillId": "DVI-CRM-SCHEDULED-JOBS",
+      "title": "Dynamics 365 Sales scheduled jobs that are not table mappings: statistics, item availability, order status, notes, archive, automatic orders and quotes",
+      "description": "Job queue entries of the Dynamics 365 Sales integration. Customer Statistics, Item Availability, Sales Order Status, Sales Order Notes, Archived Sales Orders, automatically create sales orders, automatically process sales quotes, intervals, On Hold with Inactivity Timeout, Maximum No. of Attempts, connection not enabled error.",
+      "file": "BusinessSkills/DVI-CRM-SCHEDULED-JOBS.md",
+      "feature": "FEAT-DVI-005a-CRMProductsPrices"
+    },
+    {
+      "skillId": "DVI-FS-OVERVIEW",
+      "title": "Field Service integration: which mappings exist and when",
+      "description": "Overview of Microsoft's standard Dynamics 365 Field Service integration mappings: which integration table mappings the default setup creates for Integration Type Projects or Service and projects, Essential vs Premium experience, Location Mandatory, job queue intervals, archived service orders job, default incident type, company filter. Keywords: Field Service mappings list, PROJECTTASK, PJLINE, SRVORDER, SVCITEM-CUSTASSET, RESOURCE-BOOKABLERSC, LOCATION, Use Default Synchronization Setup, missing mapping.",
+      "file": "BusinessSkills/DVI-FS-OVERVIEW.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-MAP-PROJECTTASK",
+      "title": "PROJECTTASK: project tasks to Field Service",
+      "description": "Microsoft's PROJECTTASK mapping sends posting Project Tasks to Field Service as Business Central project tasks (External Project). Mapping settings, filters, job queue, field mappings, billing and service account from bill-to and sell-to customer, errors like 'Customer ... must be coupled to Dataverse.'. Use when project tasks do not appear in Field Service or external project is missing.",
+      "file": "BusinessSkills/DVI-FS-MAP-PROJECTTASK.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-MAP-PJLINE-WORDERPRODUCT",
+      "title": "PJLINE-WORDERPRODUCT: work order products to project journal lines",
+      "description": "Microsoft's PJLINE-WORDERPRODUCT mapping creates project journal lines from Field Service work order products with an External Project, and posts them automatically by the posting rule. Filters by line synch rule, quantities net of consumed and invoiced, journal template and batch, deletion after posting, write-back of quantity consumed and invoiced, location code, errors such as 'must be coupled to a Business Central Item' or 'You must set up Project Journal Template correctly'.",
+      "file": "BusinessSkills/DVI-FS-MAP-PJLINE-WORDERPRODUCT.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-MAP-PJLINE-WORDERSERVICE",
+      "title": "PJLINE-WORDERSERVICE: work order services to project journal lines",
+      "description": "Microsoft's PJLINE-WORDERSERVICE mapping creates project journal lines from Field Service work order services (duration in minutes to hours), with an extra budget resource line for a coupled booked resource, automatic posting of both lines, item type, blocked and hour unit checks. Errors: 'must be coupled to an item whose type is not set to Inventory', 'not blocked', 'base unit of measure set to'. Duration consumed and invoiced write-back.",
+      "file": "BusinessSkills/DVI-FS-MAP-PJLINE-WORDERSERVICE.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-MAP-SVCITEM-CUSTASSET",
+      "title": "SVCITEM-CUSTASSET: service items and customer assets",
+      "description": "Microsoft's SVCITEM-CUSTASSET mapping couples Service Items with Field Service customer assets (Premium only). Settings, Table Filter with Blocked and Service Item Components, Synch. Only Coupled Records Yes, fields Description, Customer No., Item No., Convert to Customer Asset skip rule for uncoupled service items, error '\"Service Item Components\" must be included in the filter'. Use when a service item does not reach Field Service.",
+      "file": "BusinessSkills/DVI-FS-MAP-SVCITEM-CUSTASSET.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-MAP-RESOURCE-BOOKABLERSC",
+      "title": "RESOURCE-BOOKABLERSC: resources and bookable resources",
+      "description": "Microsoft's RESOURCE-BOOKABLERSC mapping couples Resources with Field Service bookable resources. Filters (Blocked, Use Time Sheet, Hour Unit of Measure, resource types), Synch. Only Coupled Records Yes, fields Name, Vendor No., Unit Cost to Hourly Rate, resource type and user mapping, time sheet owner by e-mail, removal of Resource-Product couplings when enabling, hour unit error.",
+      "file": "BusinessSkills/DVI-FS-MAP-RESOURCE-BOOKABLERSC.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-MAP-LOCATION",
+      "title": "LOCATION: locations to Field Service warehouses",
+      "description": "Microsoft's LOCATION mapping sends Locations to Field Service warehouses, created only when Location Mandatory is on in Inventory Setup. Table filter on in-transit and warehouse handling, fields Code to Name and Name to Description, job queue, effect on PJLINE-WORDERPRODUCT and SRVORDERLINE-ITEM location code rows. Use when warehouses are missing in Field Service.",
+      "file": "BusinessSkills/DVI-FS-MAP-LOCATION.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-MAP-ITEM-PRODUCT",
+      "title": "ITEM-PRODUCT with Field Service: product type and customer assets",
+      "description": "What the Field Service integration adds to Microsoft's ITEM-PRODUCT mapping: recreated by the Field Service default setup, extra field row Item Type to Field Service Product Type, why item coupling and item type matter for work order products and services, Convert to Customer Asset flag on products. Keywords: field service product type wrong, product not coupled.",
+      "file": "BusinessSkills/DVI-FS-MAP-ITEM-PRODUCT.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-MAP-SRVORDERTYPE",
+      "title": "SRVORDERTYPE: service order types and work order types",
+      "description": "Microsoft's SRVORDERTYPE mapping couples Service Order Types with Field Service work order types that have Integrate To Service = Yes (Service and projects only). Settings, filters, creation in both directions, field mappings Code, Description to Name, constant Integrate To Service. Use when work order types or service order types are missing.",
+      "file": "BusinessSkills/DVI-FS-MAP-SRVORDERTYPE.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-MAP-SRVORDER",
+      "title": "SRVORDER: service orders and work orders",
+      "description": "Microsoft's SRVORDER mapping couples service orders with Field Service work orders (Service and projects). Manual service order numbers, One Service Item Line/Order, filters on system status and Integrate to Service, status translation Pending/In Process/Finished, cascade of incidents, products, services and bookings, deleted lines and Skip Reimport, archive and archived service orders job setting work order to Posted, errors and checks.",
+      "file": "BusinessSkills/DVI-FS-MAP-SRVORDER.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-MAP-SRVORDERITEMLINE",
+      "title": "SRVORDERITEMLINE: service item lines and work order incidents",
+      "description": "Microsoft's SRVORDERITEMLINE mapping couples service item lines of service orders with Field Service work order incidents. No job queue entry, runs with SRVORDER. Field Service Bookings line excluded, update conflicts resolved from Field Service, default incident type, description from incident type, customer asset to service item.",
+      "file": "BusinessSkills/DVI-FS-MAP-SRVORDERITEMLINE.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-MAP-SRVORDERLINE-ITEM",
+      "title": "SRVORDERLINE-ITEM: service lines and work order products",
+      "description": "Microsoft's SRVORDERLINE-ITEM mapping couples item service lines (inventory and non-inventory) with Field Service work order products. Estimated vs used quantities, qty to ship and invoice, unit of measure translation error 'The unit is not coupled to a unit of measure.', location code rows, quantities shipped/invoiced/consumed sent to Field Service.",
+      "file": "BusinessSkills/DVI-FS-MAP-SRVORDERLINE-ITEM.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-MAP-SRVORDERLINE-SERVICE",
+      "title": "SRVORDERLINE-SERVICE: service lines and work order services",
+      "description": "Microsoft's SRVORDERLINE-SERVICE mapping couples service lines for service-type items with Field Service work order services. Minutes to hours conversion, estimated vs used duration, duration shipped, invoiced and consumed, update conflict resolution, no job queue entry.",
+      "file": "BusinessSkills/DVI-FS-MAP-SRVORDERLINE-SERVICE.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-MAP-SRVORDERLINE-RESOURC",
+      "title": "SRVORDERLINE-RESOURC: completed bookings to resource service lines",
+      "description": "Microsoft's SRVORDERLINE-RESOURC mapping turns completed Field Service bookings into resource service lines on the coupled service order, on a Field Service Bookings service item line, with quantity and qty to consume in hours. Booking status Completed filter, resource coupling, deleted bookings.",
+      "file": "BusinessSkills/DVI-FS-MAP-SRVORDERLINE-RESOURC.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-SETUP-FIELDS",
+      "title": "Dynamics 365 Field Service Integration Setup - fields",
+      "description": "Fields of the Dynamics 365 Field Service Integration Setup page: Field Service URL, Enabled, Active scheduled synchronization jobs, Project Journal Template and Batch, Hour Unit of Measure, Enable Inventory Availability by Location, Integration Type, Synchronize work order products/services, Automatically post project journal lines. Prerequisites and errors when enabling: hour unit, integration user roles, column security profile, Dataverse and Sales connection required.",
+      "file": "BusinessSkills/DVI-FS-SETUP-FIELDS.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-SETUP-ACTIONS",
+      "title": "Dynamics 365 Field Service Integration Setup - actions",
+      "description": "Actions of the Dynamics 365 Field Service Integration Setup page: Assisted Setup, Test Connection, Integration Table Mappings, Redeploy Integration Solution, Use Default Synchronization Setup (what it deletes and recreates), Run Full Synchronization, Synch. Job Queue Entries, Skipped Synch. Records. When to use each and messages shown.",
+      "file": "BusinessSkills/DVI-FS-SETUP-ACTIONS.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-PAGE-WORK-ORDERS",
+      "title": "Work Orders - Dynamics 365 Field Service",
+      "description": "The read-only Work Orders - Dynamics 365 Field Service list: columns, pre-filter from the mapping, Open in Business Central, Hide/Show Coupled Records, billing account column showing the service account name. Use to find whether a work order reached Business Central or to couple a service order.",
+      "file": "BusinessSkills/DVI-FS-PAGE-WORK-ORDERS.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-PAGE-CUSTOMER-ASSETS",
+      "title": "Customer Assets - Dynamics 365 Field Service",
+      "description": "The read-only Customer Assets - Dynamics 365 Field Service list: columns Name, Asset Tag, Category, account name, Coupled; Hide/Show Coupled Records; lookup for coupling service items; role center links.",
+      "file": "BusinessSkills/DVI-FS-PAGE-CUSTOMER-ASSETS.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-PAGE-BOOKABLE-RESOURCES",
+      "title": "Bookable Resources - Dynamics 365 Field Service",
+      "description": "The read-only Bookable Resources - Dynamics 365 Field Service list: columns Name, Hourly Rate, Resource Type, Coupled; Create in Business Central to create and couple resources; Hide/Show Coupled Records. Use for the initial load of technicians and equipment.",
+      "file": "BusinessSkills/DVI-FS-PAGE-BOOKABLE-RESOURCES.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-PAGE-WORK-ORDER-TYPES",
+      "title": "Work Order Types - Dynamics 365 Field Service",
+      "description": "The read-only Work Order Types - Dynamics 365 Field Service list: Code and Name, pre-filtered to active types with Integrate To Service, Hide/Show Coupled Records, lookup for coupling service order types. Notes which Field Service tables have no Business Central list page.",
+      "file": "BusinessSkills/DVI-FS-PAGE-WORK-ORDER-TYPES.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-FLOW-WORKORDER-SERVICEORDER",
+      "title": "Flow: work order to service order to posting",
+      "description": "End-to-end standard flow for Integration Type Service and projects: setup checklist, work order with incidents becomes a service order with service item lines, item, service and resource lines, quantities, changes and deletions, posting, archived service orders job and work order status Posted, common problems.",
+      "file": "BusinessSkills/DVI-FS-FLOW-WORKORDER-SERVICEORDER.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    },
+    {
+      "skillId": "DVI-FS-FLOW-WORKORDER-PROJECTJOURNAL",
+      "title": "Flow: work order products and services to project journal and posting",
+      "description": "End-to-end standard flow for Integration Type Projects: project tasks to Field Service, External Project on work orders, work order products and services become project journal lines, budget line for booked resources, automatic posting rules, usage link, consumed and invoiced write-back, common problems.",
+      "file": "BusinessSkills/DVI-FS-FLOW-WORKORDER-PROJECTJOURNAL.md",
+      "feature": "FEAT-DVI-006-FieldService"
+    }
+  ]
+}
